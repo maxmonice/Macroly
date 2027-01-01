@@ -29,17 +29,15 @@
     background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5;
   }
   /* ---------- Shell ---------- */
-  .shell { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: auto 1fr; height: 100vh; gap: 0; }
+  .shell { display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr; min-height: 100vh; gap: 0; }
   header { grid-column: 1 / -1; height: 56px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; align-items: center; gap: 12px; padding: 0 16px; position: sticky; top: 0; z-index: 10; }
   .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.4px; }
   .brand b { color: var(--accent); }
-  aside { border-right: 1px solid var(--border); background: var(--panel); overflow: auto; display: flex; flex-direction: column; }
-  main { background: var(--bg); overflow: auto; display: flex; flex-direction: column; padding: 20px; gap: 16px; }
+  main { background: var(--bg); overflow: auto; display: flex; flex-direction: column; padding: 20px; gap: 16px; width:100%; max-width:1600px; margin:0 auto; }
   @media (max-width: 768px) {
     .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     header { grid-row: 1; grid-column: 1 / -1; }
-    aside { grid-row: 2; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; overflow-y: hidden; min-height: 48px; }
-    main { grid-row: 3; }
+    main { grid-row: 2; padding:12px; }
   }
   /* ---------- Buttons ---------- */
   button { border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 10px; }
@@ -77,6 +75,14 @@
   /* ---------- Header meta ---------- */
   .meta { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
   .meta .pill { background: rgba(0,0,0,0.04); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-weight: 600; color: var(--ink); }
+  .meta button.pill { cursor:pointer; }
+  .tools-menu { position:relative; }
+  .tools-menu summary { list-style:none; cursor:pointer; border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:13px; font-weight:600; color:var(--ink); }
+  .tools-menu summary::-webkit-details-marker { display:none; }
+  .tools-menu nav { position:absolute; right:0; top:calc(100% + 8px); z-index:20; min-width:190px; padding:6px; gap:2px; border:1px solid var(--border); border-radius:10px; background:var(--panel); box-shadow:var(--shadow); }
+  .tools-menu nav a { color:var(--ink); cursor:pointer; padding:8px 10px; }
+  .tools-menu nav a:hover { background:rgba(0,0,0,0.05); }
+  @media (max-width:560px) { header { padding:0 10px; gap:6px; } .meta { gap:5px; font-size:12px; } .meta .pill,.tools-menu summary { padding:4px 7px; font-size:11px; } }
   /* ---------- Calendar ---------- */
   .year-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
   .year-nav h2 { margin: 0; font-size: 19px; font-weight: 700; }
@@ -105,7 +111,7 @@
   /* ---------- Daily panel ---------- */
   .daily-panel { display: none; flex-direction: column; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 18px; box-shadow: var(--shadow); }
   .daily-panel.open { display: flex; }
-  .daily-panel .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .daily-panel .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .daily-panel .date { font-size: 18px; font-weight: 700; }
   .daily-panel .target-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.03); color: var(--muted); margin-left: auto; }
   .daily-panel .date-section { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
@@ -114,6 +120,13 @@
   @media (max-width: 560px) { .daily-panel .grid { grid-template-columns: 1fr 1fr; } }
   .field { display: flex; flex-direction: column; gap: 5px; }
   .field label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .field label.with-icon { display:flex; align-items:center; gap:6px; }
+  .field label.with-icon svg { width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .daily-panel .grid { align-items:end; }
+  .daily-panel .head .target-chip { margin-left:auto; }
+  .daily-back { color:var(--muted); border:1px solid var(--border); }
+  .calculator-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; text-align:center; }
+  .calc-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   .field input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 14px; }
   .field input:focus { outline: none; border-color: var(--accent); }
   .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -142,20 +155,18 @@
   <header>
     <div class="brand">Macroly <b>Tracker</b></div>
     <div class="meta">
-      <span class="pill" id="targetChip">Target: — kcal</span>
-      <span class="pill" id="weightChip">Weight: — kg</span>
+      <button class="pill" id="targetChip" type="button" title="Open calorie target calculator">Target: — kcal</button>
+      <details class="tools-menu">
+        <summary>More</summary>
+        <nav aria-label="More Macroly tools">
+          <a data-section="dashboard">Calendar</a>
+          <a data-section="stats">Statistics</a>
+          <a data-section="weight">Weight progress</a>
+          <a data-section="settings">Import / export</a>
+        </nav>
+      </details>
     </div>
   </header>
-
-  <aside>
-    <nav>
-      <a class="nav-item active" data-section="dashboard">Calendar</a>
-      <a class="nav-item" data-section="stats">Statistics</a>
-      <a class="nav-item" data-section="weight">Weight Progress</a>
-      <a class="nav-item" data-section="calc">Calorie Calculator</a>
-      <a class="nav-item" data-section="settings">Settings</a>
-    </nav>
-  </aside>
 
   <main>
     <!-- Dashboard: calendar -->
@@ -174,6 +185,7 @@
     <section id="sec-daily" class="card hidden">
       <div class="daily-panel" id="dailyPanel">
         <div class="head">
+          <button class="daily-back" id="backCalendar" type="button">← Calendar</button>
           <div class="date" id="dailyDate">—</div>
           <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
         </div>
@@ -207,10 +219,10 @@
         <div class="date-section">
           <div class="section-title">Nutrition</div>
           <div class="grid">
-            <div class="field"><label>Calories (kcal)</label><input type="number" id="fCal" min="0" step="1"></div>
-            <div class="field"><label>Protein (g)</label><input type="number" id="fProt" min="0" step="0.1"></div>
-            <div class="field"><label>Fat (g)</label><input type="number" id="fFat" min="0" step="0.1"></div>
-            <div class="field"><label>Carbs (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a8 8 0 0 0 8-8c0-4-3-6-3-10-2 1-3 3-3 5-1-1-2-2-2-4-4 3-7 7-7 11a6 6 0 0 0 7 6Z"/><path d="M10 22c-1-2 0-5 2-7 2 2 3 4 2 7"/></svg>Calories (kcal)</label><input type="number" id="fCal" min="0" step="1"></div>
+            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M3 7l4-4 4 4-4 4-4-4ZM13 17l4-4 4 4-4 4-4-4ZM2 6l4-4M18 22l4-4"/></svg>Protein (g)</label><input type="number" id="fProt" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c5-1 8-4 9-9M4 17c-1-5 1-9 5-12 1 4 4 6 8 6-2 6-6 9-13 6ZM14 5l2-2M17 8l3-1"/></svg>Carbohydrates (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-4 7-11a7 7 0 0 0-14 0c0 7 7 11 7 11Z"/><path d="M12 6c-2 3-2 5 0 7 2-2 2-4 0-7Z"/></svg>Fat (g)</label><input type="number" id="fFat" min="0" step="0.1"></div>
             <div class="field notes"><label>Notes</label><textarea id="fNotes" placeholder="Optional daily notes"></textarea></div>
           </div>
           <div class="calc-note" id="macroCalPreview">Estimated from macros: 0 kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.</div>
@@ -219,7 +231,7 @@
         <div class="date-section">
           <div class="section-title">Body Weight</div>
           <div class="grid">
-            <div class="field"><label>Weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8a4 4 0 0 1 8 0M12 8l2 3M8 17h8"/></svg>Body weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
             <div class="field" style="align-self:end; display:flex; flex-direction:column; gap:5px; justify-content:flex-end;">
               <button class="btn-outline btn-danger" id="btnDelete" style="display:none;">Delete entry</button>
             </div>
@@ -301,29 +313,29 @@
           <option value="maintain">Maintain weight</option>
           <option value="gain">Gain weight</option>
         </select></div>
-        <div class="field"><label>Weekly change (kg/week)</label><input type="number" id="cRate" min="0.05" max="1" step="0.05" value="0.5"></div>
-        <div class="field"><label>Target weight (kg, optional)</label><input type="number" id="cTargetW" min="20" max="300" step="0.1" placeholder="optional"></div>
-        <div style="grid-column:1/-1; display:flex; gap:8px; align-items:center;">
-          <button type="button" class="btn-primary" id="btnCalc">Calculate</button>
-          <button type="button" class="btn-outline" id="btnSaveTarget" style="display:none;">Save as daily target</button>
-          <span id="calcWarn" style="font-size:12px; color:var(--muted); margin-left:auto;">Estimates only — not medical advice.</span>
+        <div class="field"><label>Target weight (kg)</label><input type="number" id="cTargetW" min="20" max="300" step="0.1" placeholder="Enter target"></div>
+        <div class="field"><label>Desired target date</label><input type="date" id="cTargetDate"></div>
+        <div style="grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btnCalc">Calculate target</button>
+          <span id="calcWarn" style="font-size:12px; color:var(--muted);">Estimates only — not medical advice.</span>
         </div>
       </form>
       <div id="calcResult" style="margin-top:14px; padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,0.03); display:none;">
-        <div style="display:flex; gap:16px; text-align:center;">
+        <div class="calculator-results">
           <div><div style="font-size:12px; color:var(--muted); text-transform:uppercase;">BMR</div><div id="rBmr" class="v" style="font-size:18px;">—</div><div style="font-size:12px; color:var(--muted);">kcal/day</div></div>
           <div><div style="font-size:12px; color:var(--muted); text-transform:uppercase;">TDEE</div><div id="rTdee" class="v" style="font-size:18px;">—</div><div style="font-size:12px; color:var(--muted);">kcal/day</div></div>
-          <div><div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Suggested intake</div><div id="rSuggest" class="v" style="font-size:18px;">—</div><div style="font-size:12px; color:var(--muted);">kcal/day</div></div>
+          <div><div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Estimated daily target</div><div id="rSuggest" class="v" style="font-size:22px; color:var(--accent);">—</div><div style="font-size:12px; color:var(--muted);">kcal/day</div></div>
           <div><div style="font-size:12px; color:var(--muted); text-transform:uppercase;">Time to target</div><div id="rTime" class="v" style="font-size:18px;">—</div></div>
         </div>
         <p id="calcNote" style="font-size:12px; color:var(--muted); margin-top:8px;"></p>
-        <div id="cManual" style="margin-top:10px; display:flex; gap:8px;">
-          <label style="font-size:12px; color:var(--muted);">Adjust target (kcal): </label>
-          <input type="number" id="cManualVal" min="0" step="1" style="width:90px;">
-          <button type="button" class="btn-outline" id="btnUseManual">Use this value</button>
+        <div class="calc-actions">
+          <button type="button" class="btn-primary" id="btnSaveTarget" style="display:none;">Use This Target</button>
+          <label for="cManualVal" style="font-size:12px; color:var(--muted);">Daily target:</label>
+          <input type="number" id="cManualVal" min="1" step="1" style="width:120px;">
+          <button type="button" class="btn-outline" id="btnUseManual">Enter Manually</button>
         </div>
       </div>
-      <p id="calcSafety" style="font-size:12px; color:var(--muted); margin-top:10px;">Avoid aggressive targets: a safe rate is roughly 0.25–0.5 kg/week. Consult a professional before major dietary changes.</p>
+      <p id="calcSafety" style="font-size:12px; color:var(--muted); margin-top:10px;">These estimates are not guaranteed outcomes or medical advice. Consult a qualified health professional before major dietary changes.</p>
     </section>
     <section id="sec-settings" class="card hidden">
       <h2>Settings</h2>
@@ -404,16 +416,19 @@
   async function setTarget(value){ tx('settings','readwrite').put({id:'target', value}); }
 
   /* ============ Navigation ============ */
-  const navItems = document.querySelectorAll('nav a');
+  const navItems = document.querySelectorAll('.tools-menu nav a');
   const sections = ['dashboard','daily','stats','weight','calc','settings'];
   function showSection(name){
-    sections.forEach(s=>{ const x=el('sec-'+s); if(x) x.classList.toggle('hidden', s!==name && s!=='daily'); });
+    sections.forEach(s=>{ const x=el('sec-'+s); if(x) x.classList.toggle('hidden', s!==name); });
     navItems.forEach(a=>a.classList.toggle('active', a.dataset.section===name));
+    const tools = document.querySelector('.tools-menu'); if(tools) tools.open=false;
     if(name==='dashboard') renderCalendar();
     else if(name==='weight') renderWeightChart();
     else if(name==='stats'){ renderCalChart(); renderStatsYear(state.statsYear); }
   }
   navItems.forEach(a=>a.addEventListener('click',(e)=>{ e.preventDefault(); showSection(a.dataset.section); }));
+  el('targetChip').addEventListener('click',()=>showSection('calc'));
+  el('backCalendar').addEventListener('click',()=>showSection('dashboard'));
 
   el('prevYear').addEventListener('click',()=>{ state.year--; renderCalendar(); });
   el('nextYear').addEventListener('click',()=>{ state.year++; renderCalendar(); });
@@ -604,8 +619,6 @@
 
   function updateHeaderChips(){
     el('targetChip').textContent = state.target ? `Target: ${state.target} kcal` : 'Target: — kcal';
-    const w = latestWeightOverall();
-    el('weightChip').textContent = w ? `Weight: ${w.weight} kg` : 'Weight: — kg';
   }
 
   let weightChart = null;
@@ -871,6 +884,21 @@
   function calcBMR(sex, weight, height, age){
     return sex==='m' ? 10*weight + 6.25*height - 5*age + 5 : 10*weight + 6.25*height - 5*age - 161;
   }
+  function estimateTarget({goal, weight, targetW, days, tdee, sex}){
+    let suggested=tdee, ratePerWeek=0, time='—';
+    const warnings=[];
+    if(goal!=='maintain'){
+      const change=targetW-weight;
+      ratePerWeek=Math.abs(change)/days*7;
+      suggested=tdee+(change*KCAL_PER_KG/days);
+      time=`${days} days`;
+      if(ratePerWeek>Math.min(0.5,weight*0.01)) warnings.push(`The requested pace (${ratePerWeek.toFixed(2)} kg/week) is aggressive; choose a later date or a closer target.`);
+    }
+    const floor=SAFE_FLOOR(sex);
+    if(suggested<floor){ warnings.push(`The estimate falls below the ${floor} kcal/day safety floor, so the suggested target is raised to that floor. The requested date may not be met.`); suggested=floor; }
+    if(suggested>tdee+500) warnings.push('The estimate requires a large daily surplus. Consider a closer target or a later date.');
+    return {suggested, ratePerWeek, time, warnings};
+  }
   el('btnCalc').addEventListener('click',()=>{
     const age = Number(el('cAge').value);
     const sex = el('cSex').value;
@@ -878,30 +906,31 @@
     const weight = Number(el('cWeight').value);
     const activity = Number(el('cActivity').value);
     const goal = el('cGoal').value;
-    const rate = Number(el('cRate').value) || 0.5;
-    if(!age || !height || !weight){ toast('Fill age, height and weight.'); return; }
+    const targetW = Number(el('cTargetW').value);
+    const targetDateText = el('cTargetDate').value;
+    if(!age || !height || !weight){ toast('Enter age, height and current weight.'); return; }
+    if(goal!=='maintain' && (!targetW || !targetDateText)){ toast('Enter a target weight and desired date.'); return; }
+    if(goal==='lose' && targetW>=weight){ toast('For weight loss, target weight must be below current weight.'); return; }
+    if(goal==='gain' && targetW<=weight){ toast('For weight gain, target weight must be above current weight.'); return; }
     const bmr = calcBMR(sex, weight, height, age);
     const tdee = bmr * activity;
-    const deficit = rate * KCAL_PER_KG / 7;
-    let suggested = tdee;
-    let note = goal==='lose' ? 'Eat below TDEE to lose weight.' : goal==='gain' ? 'Eat above TDEE to gain weight.' : 'Maintain your current weight.';
-    if(goal==='lose') suggested = tdee - deficit;
-    else if(goal==='gain') suggested = tdee + deficit;
-    const floor = SAFE_FLOOR(sex);
-    let flag='';
-    if(suggested < floor){ flag = `Below the ${floor} kcal safety floor, raised to ${floor}.`; suggested = floor; }
+    let days=null;
+    let note = goal==='lose' ? 'Estimate uses the selected weight and date.' : goal==='gain' ? 'Estimate uses the selected weight and date.' : 'Maintenance estimate based on TDEE.';
+    if(goal!=='maintain'){
+      const targetDate = new Date(`${targetDateText}T00:00:00`);
+      const today = new Date(); today.setHours(0,0,0,0);
+      days = Math.ceil((targetDate.getTime()-today.getTime())/86400000);
+      if(!Number.isFinite(targetDate.getTime()) || days<=0){ toast('Choose a target date in the future.'); return; }
+    }
+    const estimate=estimateTarget({goal,weight,targetW,days,tdee,sex});
+    const {suggested,time,warnings}=estimate;
+    if(suggested<=0){ toast('That target and date cannot produce a safe calorie estimate.'); return; }
     el('rBmr').textContent = Math.round(bmr);
     el('rTdee').textContent = Math.round(tdee);
     el('rSuggest').textContent = Math.round(suggested);
     el('cManualVal').value = Math.round(suggested);
-    const targetW = Number(el('cTargetW').value);
-    let time='—';
-    if(targetW && goal!=='maintain'){
-      const weeks = rate>0 ? Math.abs(targetW-weight)/rate : 0;
-      time = `${Math.round(weeks)} weeks (≈${Math.round(weeks/4.33)} months)`;
-    }
     el('rTime').textContent = time;
-    el('calcNote').textContent = note + (flag? ' '+flag:'');
+    el('calcNote').textContent = `${note} ${warnings.join(' ') || 'Results are estimates and actual progress varies.'}`;
     el('calcResult').style.display='block';
     el('btnSaveTarget').style.display='inline-block';
     el('btnSaveTarget').dataset.val = Math.round(suggested);
@@ -915,7 +944,11 @@
     toast('Target saved');
   }
   el('btnSaveTarget').addEventListener('click',()=>{ applySuggestedTarget(el('btnSaveTarget').dataset.val); });
-  el('btnUseManual').addEventListener('click',()=>{ applySuggestedTarget(el('cManualVal').value); });
+  el('btnUseManual').addEventListener('click',()=>{
+    const value = Number(el('cManualVal').value);
+    if(!Number.isFinite(value) || value<=0){ toast('Enter a daily calorie target above zero.'); return; }
+    applySuggestedTarget(value);
+  });
 
   /* ============ Boot ============ */
   loadState().then(()=>{
