@@ -22,21 +22,37 @@ Macroly is a manual tracker. It does not include a food database, barcode scanne
 
 Screenshots from the Macroly app:
 
-| Year calendar | Statistics |
-|---|---|---|
-| ![Macroly yearly calendar](assets/readme/07-calendar.png) | ![Macroly statistics](assets/readme/08-statistics.png) |
+### Year calendar
 
-| Calorie calculator | Add nutrition entry |
-|---|---|
-| ![Macroly calorie calculator](assets/readme/01-calculator.png) | ![Macroly add nutrition entry dialog](assets/readme/02-add-entry.png) |
+![Macroly yearly calendar](assets/readme/07-calendar.png)
 
-| Daily logging | Over-target day |
-|---|---|
-| ![Macroly daily nutrition and weight logging](assets/readme/03-day-1.png) | ![Macroly daily logging after exceeding the calorie target](assets/readme/04-day-4-over-target.png) |
+### Statistics
 
-| Daily tracking | Weight history |
-|---|---|
-| ![Macroly daily nutrition and weight progress](assets/readme/05-day-14.png) | ![Macroly individual weight history](assets/readme/06-weight-history.png) |
+![Macroly statistics](assets/readme/08-statistics.png)
+
+### Calorie calculator
+
+![Macroly calorie calculator](assets/readme/01-calculator.png)
+
+### Add nutrition entry
+
+![Macroly add nutrition entry dialog](assets/readme/02-add-entry.png)
+
+### Daily logging
+
+![Macroly daily nutrition and weight logging](assets/readme/03-day-1.png)
+
+### Over-target day
+
+![Macroly daily logging after exceeding the calorie target](assets/readme/04-day-4-over-target.png)
+
+### Daily tracking
+
+![Macroly daily nutrition and weight progress](assets/readme/05-day-14.png)
+
+### Weight history
+
+![Macroly individual weight history](assets/readme/06-weight-history.png)
 
 ## Technology stack
 
