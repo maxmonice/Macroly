@@ -139,12 +139,24 @@
   .notes textarea:focus { outline: none; border-color: var(--accent); }
   .daily-panel .actions { display: flex; gap: 8px; margin-top: 6px; justify-content: flex-end; }
   /* ---------- Progress overview ---------- */
-  .progress { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
-  @media (max-width: 640px) { .progress { grid-template-columns: 1fr; } }
-  .bar { height: 8px; background: rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden; margin-top: 6px; }
-  @media (prefers-color-scheme: dark) { .bar { background: rgba(255,255,255,0.08); } }
-  .bar-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s; }
-  .bar-fill.exceeded { background: var(--orange); }
+  .progress { display: grid; grid-template-columns: minmax(190px,0.9fr) minmax(230px,1.1fr); align-items: center; gap: 24px; margin-top: 8px; }
+  .calorie-ring-wrap { width: min(100%,220px); aspect-ratio:1; position:relative; justify-self:center; }
+  .calorie-ring { display:block; width:100%; height:100%; overflow:visible; }
+  .calorie-ring-track,.calorie-ring-value { fill:none; stroke-width:12; }
+  .calorie-ring-track { stroke:var(--border); }
+  .calorie-ring-value { stroke:var(--green); stroke-linecap:round; transform:rotate(-90deg); transform-origin:50% 50%; transition:stroke-dashoffset .55s ease,stroke .2s ease; }
+  .calorie-ring-value.exceeded { stroke:var(--orange); }
+  .calorie-ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:22px; }
+  .calorie-ring-label { color:var(--muted); font-size:12px; }
+  .calorie-ring-total { font-size:clamp(20px,3vw,27px); line-height:1.2; font-weight:750; letter-spacing:-.6px; }
+  .calorie-ring-remaining { color:var(--muted); font-size:12px; margin-top:5px; }
+  .macro-summary { display:flex; flex-direction:column; justify-content:center; gap:12px; min-width:0; }
+  .macro-summary-item { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; }
+  .macro-summary-name { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .macro-summary-name .metric-label { font-size:13px; font-weight:600; }
+  .macro-summary-kcal { margin-left:19px; color:var(--muted); font-size:11px; }
+  .macro-summary-amount { flex:none; font-size:18px; font-weight:700; }
+  @media (max-width: 640px) { .progress { grid-template-columns:1fr; gap:14px; } .calorie-ring-wrap { width:min(100%,200px); } .macro-summary { width:100%; } }
   .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); }
   .empty-state p { margin: 6px 0 0; font-size: 14px; }
   /* ---------- Toast ---------- */
@@ -200,30 +212,30 @@
           <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
         </div>
         <div class="progress" id="dailyProgress" style="display:none;">
-          <div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Calories</span><span id="dailyCalLabel">— / —</span>
+          <div class="calorie-ring-wrap">
+            <svg class="calorie-ring" viewBox="0 0 200 200" role="img" aria-label="Calories consumed versus daily target">
+              <circle class="calorie-ring-track" cx="100" cy="100" r="76"/>
+              <circle class="calorie-ring-value" id="dailyCalRing" cx="100" cy="100" r="76"/>
+            </svg>
+            <div class="calorie-ring-center">
+              <span class="calorie-ring-label">Calories</span>
+              <strong class="calorie-ring-total" id="dailyCalLabel">— / —</strong>
+              <span class="calorie-ring-remaining" id="dailyCalText">Set a target to see progress</span>
             </div>
-            <div class="bar"><div class="bar-fill" id="dailyCalBar"></div></div>
-            <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="dailyCalText">—</div>
           </div>
-          <div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Protein</span><span id="dailyProtLabel">— g</span>
+          <div class="macro-summary" aria-label="Macronutrient breakdown">
+            <div class="macro-summary-item">
+              <div class="macro-summary-name"><span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Protein</span><span class="macro-summary-kcal">4 kcal/g</span></div>
+              <strong class="macro-summary-amount" id="dailyProtLabel">0 g</strong>
             </div>
-            <div style="font-size:12px; color:var(--muted);">4 kcal/g</div>
-          </div>
-          <div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Fat</span><span id="dailyFatLabel">— g</span>
+            <div class="macro-summary-item">
+              <div class="macro-summary-name"><span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Fat</span><span class="macro-summary-kcal">9 kcal/g</span></div>
+              <strong class="macro-summary-amount" id="dailyFatLabel">0 g</strong>
             </div>
-            <div style="font-size:12px; color:var(--muted);">9 kcal/g</div>
-          </div>
-          <div>
-            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Carbs</span><span id="dailyCarbLabel">— g</span>
+            <div class="macro-summary-item">
+              <div class="macro-summary-name"><span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Carbs</span><span class="macro-summary-kcal">4 kcal/g</span></div>
+              <strong class="macro-summary-amount" id="dailyCarbLabel">0 g</strong>
             </div>
-            <div style="font-size:12px; color:var(--muted);">4 kcal/g</div>
           </div>
         </div>
         <div class="date-section">
@@ -541,7 +553,7 @@
     const w = weightsFor(ds)[0];
     if(w) el('fWeight').value = w.weight;
     el('btnDelete').style.display = (nut || weightsFor(ds).length) ? 'inline-block' : 'none';
-    el('dailyProgress').style.display = nut ? 'flex' : 'none';
+    el('dailyProgress').style.display = nut ? 'grid' : 'none';
     updateDailyProgress(nut);
     renderWeightDelta(ds);
   }
@@ -569,22 +581,24 @@
   }
 
   function updateDailyProgress(nut){
-    if(!nut){ return; }
-    const macroCal = (nut.protein||0)*4 + (nut.fat||0)*9 + (nut.carbs||0)*4;
-    const consumed = (nut.calories!==null && nut.calories!==undefined) ? nut.calories : macroCal;
-    el('dailyCalLabel').textContent = `${consumed} / ${state.target||'—'}`;
-    el('dailyProtLabel').textContent = `${nut.protein||0} g`;
-    el('dailyFatLabel').textContent = `${nut.fat||0} g`;
-    el('dailyCarbLabel').textContent = `${nut.carbs||0} g`;
-    const bar = el('dailyCalBar'); const txt = el('dailyCalText');
-    if(state.target){
-      const pct = Math.min(100, Math.round((consumed/state.target)*100));
-      bar.style.width = pct+'%';
-      bar.classList.toggle('exceeded', consumed>state.target);
-      txt.textContent = consumed>state.target ? `Exceeded by ${consumed-state.target} kcal` : `Remaining ${state.target-consumed} kcal`;
-    } else {
-      bar.style.width='0%'; bar.classList.remove('exceeded'); txt.textContent='Set a target to see progress';
-    }
+    const entry=nut||{};
+    const macroCal=(entry.protein||0)*4+(entry.fat||0)*9+(entry.carbs||0)*4;
+    const consumed=(entry.calories!==null&&entry.calories!==undefined)?Number(entry.calories):macroCal;
+    const target=Number(state.target)>0?Number(state.target):null;
+    const ring=el('dailyCalRing');
+    const circumference=2*Math.PI*76;
+    const ratio=target?Math.max(0,consumed/target):0;
+    ring.style.strokeDasharray=`${circumference}`;
+    ring.style.strokeDashoffset=`${circumference*(1-Math.min(1,ratio))}`;
+    ring.classList.toggle('exceeded',!!target&&consumed>target);
+    ring.setAttribute('aria-label',target?`${Math.round(consumed)} calories consumed out of ${Math.round(target)} calorie target`:`${Math.round(consumed)} calories consumed; no daily target set`);
+    el('dailyCalLabel').textContent=`${Math.round(consumed).toLocaleString()} / ${target?Math.round(target).toLocaleString():'—'}`;
+    el('dailyProtLabel').textContent=`${Number(entry.protein||0).toLocaleString(undefined,{maximumFractionDigits:1})} g`;
+    el('dailyFatLabel').textContent=`${Number(entry.fat||0).toLocaleString(undefined,{maximumFractionDigits:1})} g`;
+    el('dailyCarbLabel').textContent=`${Number(entry.carbs||0).toLocaleString(undefined,{maximumFractionDigits:1})} g`;
+    el('dailyCalText').textContent=target
+      ? (consumed>target?`Exceeded by ${Math.round(consumed-target).toLocaleString()} kcal`:`Remaining ${Math.round(target-consumed).toLocaleString()} kcal`)
+      : 'Set a target to see progress';
   }
 
   el('btnSave').addEventListener('click',async()=>{
@@ -950,6 +964,7 @@
     setTarget(state.target);
     updateHeaderChips();
     applyDayIndicators();
+    if(state.selectedDate) updateDailyProgress(state.nutrition[state.selectedDate]);
     toast('Target saved');
   }
   el('btnSaveTarget').addEventListener('click',()=>{ applySuggestedTarget(el('btnSaveTarget').dataset.val); });
