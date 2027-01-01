@@ -75,7 +75,7 @@
   /* ---------- Header meta ---------- */
   .meta { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
   .meta .pill { background: rgba(0,0,0,0.04); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-weight: 600; color: var(--ink); }
-  .meta button.pill { cursor:pointer; }
+  .meta button.pill { cursor:pointer; display:inline-flex; align-items:center; gap:5px; }
   .tools-menu { position:relative; }
   .tools-menu summary { list-style:none; cursor:pointer; border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:13px; font-weight:600; color:var(--ink); }
   .tools-menu summary::-webkit-details-marker { display:none; }
@@ -121,7 +121,10 @@
   .field { display: flex; flex-direction: column; gap: 5px; }
   .field label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
   .field label.with-icon { display:flex; align-items:center; gap:6px; }
-  .field label.with-icon svg { width:16px; height:16px; flex:none; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .ui-icon { width:16px; height:16px; flex:none; color:var(--muted); stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:-3px; }
+  .metric-label { display:inline-flex; align-items:center; gap:5px; }
+  .metric-label .ui-icon { width:14px; height:14px; }
+  .stat .l .ui-icon { width:13px; height:13px; margin-right:4px; }
   .daily-panel .grid { align-items:end; }
   .daily-panel .head .target-chip { margin-left:auto; }
   .daily-back { color:var(--muted); border:1px solid var(--border); }
@@ -151,6 +154,13 @@
 </style>
 </head>
 <body>
+<svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="icon-calories" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-3.5-2.5-5.5-3-9-1.5 1-2.5 2.5-2.5 4.5C11 9 10 6.5 10.5 3 7 5.5 5 9 5 13a9 9 0 0 0 7 9Z"/><path d="M10 18c-.5-1.5 0-3 2-5 2 1.5 2.5 3 2 5a2 2 0 0 1-4 0Z"/></symbol>
+  <symbol id="icon-protein" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M3 7l4-4 4 4-4 4-4-4ZM13 17l4-4 4 4-4 4-4-4ZM2 6l4-4M18 22l4-4"/></symbol>
+  <symbol id="icon-carbs" viewBox="0 0 24 24"><path d="M12 22V8M12 12 7 9M12 16l5-3M12 8 9 5M12 8l3-3M7 9l-2-3M17 13l2-3M9 5l1-3M15 5l-1-3"/></symbol>
+  <symbol id="icon-fat" viewBox="0 0 24 24"><path d="M12 22s7-4 7-11a7 7 0 0 0-14 0c0 7 7 11 7 11Z"/><path d="M9 14c.4 1.5 1.4 2.5 3 3"/></symbol>
+  <symbol id="icon-weight" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8a4 4 0 0 1 8 0M12 8l2 3M8 17h8"/></symbol>
+</svg>
 <div class="shell">
   <header>
     <div class="brand">Macroly <b>Tracker</b></div>
@@ -192,26 +202,26 @@
         <div class="progress" id="dailyProgress" style="display:none;">
           <div>
             <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span>Calories</span><span id="dailyCalLabel">— / —</span>
+              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Calories</span><span id="dailyCalLabel">— / —</span>
             </div>
             <div class="bar"><div class="bar-fill" id="dailyCalBar"></div></div>
             <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="dailyCalText">—</div>
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span>Protein</span><span id="dailyProtLabel">— g</span>
+              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Protein</span><span id="dailyProtLabel">— g</span>
             </div>
             <div style="font-size:12px; color:var(--muted);">4 kcal/g</div>
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span>Fat</span><span id="dailyFatLabel">— g</span>
+              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Fat</span><span id="dailyFatLabel">— g</span>
             </div>
             <div style="font-size:12px; color:var(--muted);">9 kcal/g</div>
           </div>
           <div>
             <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-              <span>Carbs</span><span id="dailyCarbLabel">— g</span>
+              <span class="metric-label"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Carbs</span><span id="dailyCarbLabel">— g</span>
             </div>
             <div style="font-size:12px; color:var(--muted);">4 kcal/g</div>
           </div>
@@ -219,10 +229,10 @@
         <div class="date-section">
           <div class="section-title">Nutrition</div>
           <div class="grid">
-            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a8 8 0 0 0 8-8c0-4-3-6-3-10-2 1-3 3-3 5-1-1-2-2-2-4-4 3-7 7-7 11a6 6 0 0 0 7 6Z"/><path d="M10 22c-1-2 0-5 2-7 2 2 3 4 2 7"/></svg>Calories (kcal)</label><input type="number" id="fCal" min="0" step="1"></div>
-            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11M3 7l4-4 4 4-4 4-4-4ZM13 17l4-4 4 4-4 4-4-4ZM2 6l4-4M18 22l4-4"/></svg>Protein (g)</label><input type="number" id="fProt" min="0" step="0.1"></div>
-            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c5-1 8-4 9-9M4 17c-1-5 1-9 5-12 1 4 4 6 8 6-2 6-6 9-13 6ZM14 5l2-2M17 8l3-1"/></svg>Carbohydrates (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
-            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-4 7-11a7 7 0 0 0-14 0c0 7 7 11 7 11Z"/><path d="M12 6c-2 3-2 5 0 7 2-2 2-4 0-7Z"/></svg>Fat (g)</label><input type="number" id="fFat" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Calories (kcal)</label><input type="number" id="fCal" min="0" step="1"></div>
+            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Protein (g)</label><input type="number" id="fProt" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Carbohydrates (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Fat (g)</label><input type="number" id="fFat" min="0" step="0.1"></div>
             <div class="field notes"><label>Notes</label><textarea id="fNotes" placeholder="Optional daily notes"></textarea></div>
           </div>
           <div class="calc-note" id="macroCalPreview">Estimated from macros: 0 kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.</div>
@@ -231,7 +241,7 @@
         <div class="date-section">
           <div class="section-title">Body Weight</div>
           <div class="grid">
-            <div class="field"><label class="with-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8a4 4 0 0 1 8 0M12 8l2 3M8 17h8"/></svg>Body weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
+            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Body weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
             <div class="field" style="align-self:end; display:flex; flex-direction:column; gap:5px; justify-content:flex-end;">
               <button class="btn-outline btn-danger" id="btnDelete" style="display:none;">Delete entry</button>
             </div>
@@ -541,7 +551,7 @@
     const fat = Number(el('fFat').value)||0;
     const carbs = Number(el('fCarb').value)||0;
     const kcal = Math.round(protein*4 + fat*9 + carbs*4);
-    el('macroCalPreview').textContent = `Estimated from macros: ${kcal} kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.`;
+    el('macroCalPreview').innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg> Estimated from macros: ${kcal} kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.`;
   }
   ['fProt','fFat','fCarb'].forEach(id=>el(id).addEventListener('input',updateMacroCalPreview));
 
@@ -552,9 +562,9 @@
     if(!w){ line.textContent=''; return; }
     if(prev){
       const diff = (w.weight - prev.weight).toFixed(1);
-      line.innerHTML = `Latest: <b>${w.weight} kg</b> · Previous: ${prev.weight} kg · <span class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} kg vs ${new Date(prev.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`;
+      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest: <b>${w.weight} kg</b> · Previous: ${prev.weight} kg · <span class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} kg vs ${new Date(prev.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`;
     } else {
-      line.innerHTML = `Latest: <b>${w.weight} kg</b> · No previous measurement yet.`;
+      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest: <b>${w.weight} kg</b> · No previous measurement yet.`;
     }
   }
 
@@ -618,7 +628,7 @@
   });
 
   function updateHeaderChips(){
-    el('targetChip').textContent = state.target ? `Target: ${state.target} kcal` : 'Target: — kcal';
+    el('targetChip').innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>${state.target ? `Target: ${state.target} kcal` : 'Target: — kcal'}`;
   }
 
   let weightChart = null;
@@ -680,11 +690,11 @@
     const change = (last.weight - first.weight).toFixed(1);
     const dir = change>0?'up':change<0?'down':'';
     container.innerHTML = `
-      <div class="stat"><div class="l">Starting</div><div class="v">${first.weight} kg</div><div style="font-size:11px;color:var(--muted);">${new Date(first.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>
-      <div class="stat"><div class="l">Latest</div><div class="v">${last.weight} kg</div><div style="font-size:11px;color:var(--muted);">${new Date(last.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Starting</div><div class="v">${first.weight} kg</div><div style="font-size:11px;color:var(--muted);">${new Date(first.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Latest</div><div class="v">${last.weight} kg</div><div style="font-size:11px;color:var(--muted);">${new Date(last.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div></div>
       <div class="stat"><div class="l">Change</div><div class="v ${dir}">${change>=0?'+':''}${change} kg</div><div style="font-size:11px;color:var(--muted);">${dir||'—'}</div></div>
-      <div class="stat"><div class="l">Lowest</div><div class="v">${min.toFixed(1)} kg</div></div>
-      <div class="stat"><div class="l">Highest</div><div class="v">${max.toFixed(1)} kg</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Lowest</div><div class="v">${min.toFixed(1)} kg</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Highest</div><div class="v">${max.toFixed(1)} kg</div></div>
       <div class="stat"><div class="l">Measurements</div><div class="v">${pts.length}</div></div>
     `;
   }
@@ -755,9 +765,9 @@
     const withinTarget = state.target? cals.filter(c=> c<=state.target).length : 0;
     container.innerHTML = `
       <div class="stat"><div class="l">Days logged</div><div class="v">${cals.length}</div></div>
-      <div class="stat"><div class="l">Average kcal/day</div><div class="v">${avg}</div></div>
-      <div class="stat"><div class="l">Lowest</div><div class="v">${min} kcal</div></div>
-      <div class="stat"><div class="l">Highest</div><div class="v">${max} kcal</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Average kcal/day</div><div class="v">${avg}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Lowest</div><div class="v">${min} kcal</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Highest</div><div class="v">${max} kcal</div></div>
       ${state.target?`<div class="stat"><div class="l">Days within target</div><div class="v">${withinTarget}</div></div>`:''}
     `;
   }
@@ -802,12 +812,12 @@
     const container = el('yearlySummary');
     container.innerHTML = `
       <div class="stat"><div class="l">Days tracked</div><div class="v">${s.daysLogged}</div></div>
-      <div class="stat"><div class="l">Avg kcal/day</div><div class="v">${s.daysLogged? Math.round(s.sumCal/s.daysLogged):'—'}</div></div>
-      <div class="stat"><div class="l">Avg protein</div><div class="v">${s.daysLogged? (s.sumP/s.daysLogged).toFixed(0):'—'} g</div></div>
-      <div class="stat"><div class="l">Avg fat</div><div class="v">${s.daysLogged? (s.sumF/s.daysLogged).toFixed(0):'—'} g</div></div>
-      <div class="stat"><div class="l">Avg carbs</div><div class="v">${s.daysLogged? (s.sumC/s.daysLogged).toFixed(0):'—'} g</div></div>
-      <div class="stat"><div class="l">Avg weight</div><div class="v">${s.avgWeight===null?'—':s.avgWeight.toFixed(1)} kg</div></div>
-      <div class="stat"><div class="l">Weight start → end</div><div class="v">${s.startW===null?'—':`${s.startW} → ${s.endW===null?'—':s.endW} kg`}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Avg kcal/day</div><div class="v">${s.daysLogged? Math.round(s.sumCal/s.daysLogged):'—'}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Avg protein</div><div class="v">${s.daysLogged? (s.sumP/s.daysLogged).toFixed(0):'—'} g</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Avg fat</div><div class="v">${s.daysLogged? (s.sumF/s.daysLogged).toFixed(0):'—'} g</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Avg carbs</div><div class="v">${s.daysLogged? (s.sumC/s.daysLogged).toFixed(0):'—'} g</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Avg weight</div><div class="v">${s.avgWeight===null?'—':s.avgWeight.toFixed(1)} kg</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Weight start → end</div><div class="v">${s.startW===null?'—':`${s.startW} → ${s.endW===null?'—':s.endW} kg`}</div></div>
       ${state.target?`<div class="stat"><div class="l">Days on target</div><div class="v">${s.daysWithin}</div></div>`:''}
     `;
   }
@@ -940,7 +950,6 @@
     setTarget(state.target);
     updateHeaderChips();
     applyDayIndicators();
-    el('targetChip').textContent = `Target: ${state.target} kcal`;
     toast('Target saved');
   }
   el('btnSaveTarget').addEventListener('click',()=>{ applySuggestedTarget(el('btnSaveTarget').dataset.val); });
