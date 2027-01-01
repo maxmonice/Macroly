@@ -239,9 +239,34 @@
         <button class="btn-outline active" data-period="365">1 year</button>
         <button class="btn-outline" data-period="all">All time</button>
       </div>
-      <div style="height:260px;"><canvas id="calChart"></canvas></div>
-      <div id="calStats" style="margin-top:10px; display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px;"></div>
-      <p id="statsNote" style="font-size:12px; color:var(--muted); margin-top:10px;">Summary stats coming in the next milestone.</p>
+      <div style="height:240px;"><canvas id="calChart"></canvas></div>
+      <div id="calStats" style="margin:10px 0; display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px;"></div>
+      <div style="border-top:1px solid var(--border); margin-top:14px; padding-top:12px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; color:var(--muted);">Year:</span>
+          <button class="icon-btn" id="statsPrevYear">&lt;</button>
+          <span id="statsYear" style="font-weight:700; min-width:60px; text-align:center; display:inline-block;"></span>
+          <button class="icon-btn" id="statsNextYear">&gt;</button>
+        </div>
+        <div id="yearlySummary" style="display:grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:14px;"></div>
+        <div style="overflow:auto;">
+          <table style="width:100%; border-collapse:collapse; font-size:13px;">
+            <thead>
+              <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--border);">
+                <th style="padding:8px 6px;">Month</th>
+                <th style="padding:8px 6px; text-align:right;">Days logged</th>
+                <th style="padding:8px 6px; text-align:right;">Avg kcal</th>
+                <th style="padding:8px 6px; text-align:right;">Avg P/F/C</th>
+                <th style="padding:8px 6px; text-align:right;">Avg weight</th>
+                <th style="padding:8px 6px; text-align:right;">Weight start → end</th>
+                <th style="padding:8px 6px; text-align:right;">Days on target</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTable"></tbody>
+          </table>
+        </div>
+      </div>
+      <p id="statsNote" style="font-size:12px; color:var(--muted); margin-top:10px;">Averages use only days with recorded data; missing days are not treated as zero.</p>
     </section>
     <section id="sec-weight" class="card hidden">
       <h2>Weight Progress</h2>
@@ -313,6 +338,7 @@
   /* ============ App state ============ */
   const state = {
     year: new Date().getFullYear(),
+    statsYear: new Date().getFullYear(),
     selectedDate: null,      // 'YYYY-MM-DD'
     target: null,            // kcal
     nutrition: {},           // date -> {date, calories, protein, fat, carbs, notes}
@@ -374,7 +400,7 @@
     navItems.forEach(a=>a.classList.toggle('active', a.dataset.section===name));
     if(name==='dashboard') renderCalendar();
     else if(name==='weight') renderWeightChart();
-    else if(name==='stats') renderCalChart();
+    else if(name==='stats'){ renderCalChart(); renderStatsYear(state.statsYear); }
   }
   navItems.forEach(a=>a.addEventListener('click',(e)=>{ e.preventDefault(); showSection(a.dataset.section); }));
 
@@ -700,6 +726,76 @@
       ${state.target?`<div class="stat"><div class="l">Days within target</div><div class="v">${withinTarget}</div></div>`:''}
     `;
   }
+
+  /* ============ Monthly & yearly statistics ============ */
+  function dayCalories(nut){
+    if(!nut) return null;
+    if(nut.calories!==null&&nut.calories!==undefined) return nut.calories;
+    if(nut.protein!==null||nut.fat!==null||nut.carbs!==null||!!nut.notes) return (nut.protein||0)*4+(nut.fat||0)*9+(nut.carbs||0)*4;
+    return null;
+  }
+  function weightsInRange(from,to){ return state.weights.filter(w=> w.date>=from && w.date<=to); }
+  function aggregate(year, month){
+    // month: 0-11, or -1 for whole year
+    const m0 = month<0?1:month+1;
+    const m1 = month<0?12:month+1;
+    const from = `${year}-${String(m0).padStart(2,'0')}-01`;
+    const last = new Date(year, m1, 0).getDate();
+    const to = `${year}-${String(m1).padStart(2,'0')}-${String(last).padStart(2,'0')}`;
+    const ents = Object.values(state.nutrition).filter(n=> n.date>=from && n.date<=to);
+    let daysLogged=0, sumCal=0, sumP=0, sumF=0, sumC=0, daysWithin=0;
+    ents.forEach(n=>{
+      const cal=dayCalories(n);
+      if(cal===null) return;
+      daysLogged++; sumCal+=cal; sumP+=(n.protein||0); sumF+=(n.fat||0); sumC+=(n.carbs||0);
+      if(state.target && cal<=state.target) daysWithin++;
+    });
+    const w = weightsInRange(from,to).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.id-b.id);
+    const startW = w.length? w[0].weight : null;
+    const endW = w.length? w[w.length-1].weight : null;
+    const avgWeight = w.length? (w.reduce((a,b)=>a+b.weight,0)/w.length) : null;
+    return {daysLogged, sumCal, sumP, sumF, sumC, daysWithin, startW, endW, avgWeight, weights: w.length};
+  }
+  function renderStatsYear(year){
+    state.statsYear = year;
+    el('statsYear').textContent = year;
+    renderYearlySummary(year);
+    renderMonthlyTable(year);
+  }
+  function renderYearlySummary(year){
+    const s = aggregate(year, -1);
+    const container = el('yearlySummary');
+    container.innerHTML = `
+      <div class="stat"><div class="l">Days tracked</div><div class="v">${s.daysLogged}</div></div>
+      <div class="stat"><div class="l">Avg kcal/day</div><div class="v">${s.daysLogged? Math.round(s.sumCal/s.daysLogged):'—'}</div></div>
+      <div class="stat"><div class="l">Avg protein</div><div class="v">${s.daysLogged? (s.sumP/s.daysLogged).toFixed(0):'—'} g</div></div>
+      <div class="stat"><div class="l">Avg fat</div><div class="v">${s.daysLogged? (s.sumF/s.daysLogged).toFixed(0):'—'} g</div></div>
+      <div class="stat"><div class="l">Avg carbs</div><div class="v">${s.daysLogged? (s.sumC/s.daysLogged).toFixed(0):'—'} g</div></div>
+      <div class="stat"><div class="l">Avg weight</div><div class="v">${s.avgWeight===null?'—':s.avgWeight.toFixed(1)} kg</div></div>
+      <div class="stat"><div class="l">Weight start → end</div><div class="v">${s.startW===null?'—':`${s.startW} → ${s.endW===null?'—':s.endW} kg`}</div></div>
+      ${state.target?`<div class="stat"><div class="l">Days on target</div><div class="v">${s.daysWithin}</div></div>`:''}
+    `;
+  }
+  function renderMonthlyTable(year){
+    const tb = el('monthlyTable'); tb.innerHTML='';
+    const SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    for(let m=0; m<12; m++){
+      const s = aggregate(year, m);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border);">${SHORT[m]}</td>
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.daysLogged}</td>
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.daysLogged? Math.round(s.sumCal/s.daysLogged):'—'}</td>
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.daysLogged? `${(s.sumP/s.daysLogged).toFixed(0)}/${(s.sumF/s.daysLogged).toFixed(0)}/${(s.sumC/s.daysLogged).toFixed(0)}`:'—'}</td>
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.avgWeight===null?'—':s.avgWeight.toFixed(1)} kg</td>
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.startW===null?'—':`${s.startW}→${s.endW===null?'—':s.endW}`}</td>
+        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${state.target?s.daysWithin:'—'}</td>
+      `;
+      tb.appendChild(tr);
+    }
+  }
+  el('statsPrevYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear-1); });
+  el('statsNextYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear+1); });
 
   /* ============ Calorie calculator ============ */
   const KCAL_PER_KG = 7700;
