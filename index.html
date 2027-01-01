@@ -487,6 +487,7 @@
     el('dailyDate').textContent = new Date(ds).toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
     el('dailyTargetChip').textContent = state.target ? `Target: ${state.target} kcal` : 'Target: not set';
     renderDailyPanel();
+    el('dailyPanel').classList.add('open');
     document.querySelectorAll('.day[data-date]').forEach(d=>d.classList.toggle('selected', d.dataset.date===ds));
     sections.forEach(s=>{ const x=el('sec-'+s); if(x) x.classList.add('hidden'); });
     el('sec-daily').classList.remove('hidden');
