@@ -171,6 +171,17 @@
   .entry-dialog .field input { width:100%; }
   .entry-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .entry-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:2px; }
+  .weight-entry-row { display:grid; grid-template-columns:minmax(180px,260px) auto; align-items:end; gap:12px; }
+  .weight-entry-row .btn-primary { min-height:37px; }
+  .weight-measurements { display:flex; flex-wrap:wrap; gap:6px; }
+  .weight-measurement { display:inline-flex; align-items:center; gap:4px; padding:2px; border:1px solid var(--border); border-radius:9px; }
+  .weight-measurement.selected { border-color:var(--accent); background:rgba(37,99,235,.06); }
+  .weight-measurement-select { display:inline-flex; align-items:center; gap:5px; padding:5px 7px; }
+  .weight-measurement-select .ui-icon { width:14px; height:14px; }
+  .weight-delete { display:inline-flex; align-items:center; justify-content:center; padding:5px; color:var(--muted); }
+  .weight-delete:hover { color:#b91c1c; background:rgba(185,28,28,.08); }
+  .weight-delete .ui-icon { width:15px; height:15px; }
+  @media (max-width:480px) { .weight-entry-row { grid-template-columns:1fr; } .weight-entry-row .btn-primary { justify-self:start; } }
   @media (max-width:420px) { .entry-form-grid { grid-template-columns:1fr; } .entry-card { grid-template-columns:1fr; } .entry-card-summary,.entry-card-actions { grid-column:1; grid-row:auto; } }
   .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); }
   .empty-state p { margin: 6px 0 0; font-size: 14px; }
@@ -187,6 +198,7 @@
   <symbol id="icon-carbs" viewBox="0 0 24 24"><path d="M12 22V8M12 12 7 9M12 16l5-3M12 8 9 5M12 8l3-3M7 9l-2-3M17 13l2-3M9 5l1-3M15 5l-1-3"/></symbol>
   <symbol id="icon-fat" viewBox="0 0 24 24"><path d="M12 22s7-4 7-11a7 7 0 0 0-14 0c0 7 7 11 7 11Z"/><path d="M9 14c.4 1.5 1.4 2.5 3 3"/></symbol>
   <symbol id="icon-weight" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8a4 4 0 0 1 8 0M12 8l2 3M8 17h8"/></symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v5M14 11v5"/></symbol>
 </svg>
 <div class="shell">
   <header>
@@ -261,13 +273,11 @@
         </div>
         <div class="date-section">
           <div class="section-title">Body Weight</div>
-          <div class="grid">
+          <div class="weight-entry-row">
             <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Body weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
-            <div class="field" style="align-self:end; display:flex; flex-direction:column; gap:5px; justify-content:flex-end;">
-              <button class="btn-primary" id="btnSaveWeight" type="button">Save weight</button>
-              <button class="btn-outline btn-danger" id="btnDeleteWeights" type="button" style="display:none;">Delete weight records</button>
-            </div>
+            <button class="btn-primary" id="btnSaveWeight" type="button">Save Weight</button>
           </div>
+          <div id="weightMeasurements" class="weight-measurements" aria-label="Weight measurements for this day"></div>
           <div style="font-size:12px; color:var(--muted); margin-top:6px;" id="weightDelta"></div>
         </div>
       </div>
@@ -618,6 +628,7 @@
   }
 
   function weightsFor(ds){ return state.weights.filter(x=>x.date===ds).sort((a,b)=>b.id-a.id); }
+  let selectedWeightId=null;
   function latestWeightOverall(){ return state.weights.length? state.weights[state.weights.length-1]: null; }
   function previousWeightFor(ds){
     const cur = weightsFor(ds);
@@ -630,10 +641,10 @@
     const ds = state.selectedDate;
     const nut=dayTotals(ds);
     el('fNotes').value=state.nutrition[ds]?.notes||'';
-    el('fWeight').value = '';
     const w = weightsFor(ds)[0];
-    if(w) el('fWeight').value = w.weight;
-    el('btnDeleteWeights').style.display=weightsFor(ds).length?'inline-block':'none';
+    selectedWeightId=w?.id??null;
+    el('fWeight').value=w?w.weight:'';
+    renderWeightMeasurements(ds);
     el('dailyProgress').style.display = nut ? 'grid' : 'none';
     updateDailyProgress(nut);
     renderDayEntries(ds);
@@ -661,6 +672,46 @@
       const remove=document.createElement('button'); remove.type='button'; remove.className='btn-outline btn-danger'; remove.textContent='Delete'; remove.addEventListener('click',()=>deleteNutritionEntry(entry.id));
       actions.append(edit,remove); card.append(name,summary,actions); host.appendChild(card);
     });
+  }
+
+  function renderWeightMeasurements(ds){
+    const host=el('weightMeasurements');
+    host.innerHTML='';
+    const measurements=weightsFor(ds);
+    measurements.forEach((weight,index)=>{
+      const row=document.createElement('div');
+      row.className='weight-measurement'+(weight.id===selectedWeightId?' selected':'');
+      const select=document.createElement('button');
+      select.type='button'; select.className='weight-measurement-select';
+      select.setAttribute('aria-pressed',String(weight.id===selectedWeightId));
+      select.innerHTML=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Measurement ${measurements.length-index}: ${weight.weight} kg`;
+      select.addEventListener('click',()=>{
+        selectedWeightId=weight.id;
+        el('fWeight').value=weight.weight;
+        renderWeightMeasurements(ds);
+      });
+      const remove=document.createElement('button');
+      remove.type='button'; remove.className='weight-delete';
+      remove.setAttribute('aria-label',`Delete ${weight.weight} kg measurement`);
+      remove.title='Delete this measurement';
+      remove.innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"/></svg>';
+      remove.addEventListener('click',()=>deleteWeightMeasurement(weight.id));
+      row.append(select,remove); host.appendChild(row);
+    });
+  }
+  async function deleteWeightMeasurement(id){
+    const weight=state.weights.find(item=>item.id===id);
+    if(!weight||!confirm(`Delete the ${weight.weight} kg measurement for ${weight.date}?`)) return;
+    await delWeight(id);
+    state.weights=state.weights.filter(item=>item.id!==id);
+    if(selectedWeightId===id){
+      const next=weightsFor(state.selectedDate)[0];
+      selectedWeightId=next?.id??null;
+      el('fWeight').value=next?next.weight:'';
+    }
+    renderWeightMeasurements(state.selectedDate);
+    renderWeightDelta(state.selectedDate);
+    applyDayIndicators();
   }
 
   let editingEntryId=null;
@@ -728,12 +779,14 @@
     const w = weightsFor(ds)[0];
     const prev = previousWeightFor(ds);
     const line = el('weightDelta');
-    if(!w){ line.textContent=''; return; }
+    if(!w){ line.textContent='No weight recorded for this day yet.'; return; }
+    const latestText=Number(w.weight).toLocaleString(undefined,{maximumFractionDigits:1});
     if(prev){
       const diff = (w.weight - prev.weight).toFixed(1);
-      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest: <b>${w.weight} kg</b> · Previous: ${prev.weight} kg · <span class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} kg vs ${new Date(prev.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`;
+      const previousText=Number(prev.weight).toLocaleString(undefined,{maximumFractionDigits:1});
+      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest weight: <b>${latestText} kg</b><br>Previous measurement: <b>${previousText} kg</b> · Difference: <span class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} kg</span>`;
     } else {
-      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest: <b>${w.weight} kg</b> · No previous measurement yet.`;
+      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest weight: <b>${latestText} kg</b><br>Previous measurement: Not available yet.`;
     }
   }
 
@@ -764,25 +817,23 @@
     if(value===''){ toast('Enter a body weight first.'); return; }
     const weight=Number(value);
     if(!Number.isFinite(weight)||weight<=0){ toast('Enter a valid body weight.'); return; }
-    const current=weightsFor(ds)[0];
+    const current=state.weights.find(item=>item.id===selectedWeightId&&item.date===ds);
     if(current){
       const updated={...current,weight};
       await putWeight(updated);
       state.weights=state.weights.map(item=>item.id===current.id?updated:item);
+      toast('Weight updated');
     } else {
       const id=await addWeight({date:ds,weight});
       state.weights.push({id,date:ds,weight});
+      selectedWeightId=id;
+      toast('Weight saved');
     }
     state.weights.sort((a,b)=>a.id-b.id);
-    renderDailyPanel(); applyDayIndicators(); toast('Weight saved');
-  });
-  el('btnDeleteWeights').addEventListener('click',async()=>{
-    const ds=state.selectedDate;
-    const todays=weightsFor(ds);
-    if(!todays.length||!confirm('Delete all weight records for this day?')) return;
-    for(const weight of todays) await delWeight(weight.id);
-    state.weights=state.weights.filter(item=>item.date!==ds);
-    renderDailyPanel(); applyDayIndicators(); toast('Weight records deleted');
+    el('fWeight').value=weight;
+    renderWeightMeasurements(ds);
+    renderWeightDelta(ds);
+    applyDayIndicators();
   });
 
   function updateHeaderChips(){
