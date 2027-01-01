@@ -85,6 +85,7 @@
   .tools-menu nav a .nav-icon { width:16px; height:16px; }
   .tools-menu nav a:hover { background:rgba(0,0,0,0.05); }
   @media (max-width:560px) { header { padding:0 10px; gap:6px; } .meta { gap:5px; font-size:12px; } .meta .pill,.tools-menu summary { padding:4px 7px; font-size:11px; } }
+  @media (max-width:560px) { .daily-date-picker { width:150px; } .daily-panel .head { gap:7px; } }
   /* ---------- Calendar ---------- */
   .year-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
   .year-nav h2 { margin: 0; font-size: 19px; font-weight: 700; }
@@ -115,6 +116,25 @@
   .daily-panel.open { display: flex; }
   .daily-panel .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .daily-panel .date { font-size: 18px; font-weight: 700; }
+  .date-picker { position:relative; width:100%; min-width:0; }
+  .date-picker input { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--panel); color:var(--ink); font:inherit; }
+  .date-picker input:focus { outline:none; border-color:var(--accent); }
+  .date-picker input[aria-invalid="true"] { border-color:var(--orange); }
+  .daily-date-picker { width:160px; }
+  .daily-date-input { font-size:14px !important; font-weight:650 !important; }
+  .date-picker-popover { position:absolute; z-index:30; top:calc(100% + 7px); left:0; width:min(288px,calc(100vw - 44px)); padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.16); }
+  .date-picker-toolbar { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; gap:6px; margin-bottom:8px; text-align:center; }
+  .date-picker-toolbar strong { font-size:13px; }
+  .date-picker-toolbar button { border:1px solid var(--border); padding:3px; font-size:20px; line-height:1.1; }
+  .date-picker-weekdays,.date-picker-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
+  .date-picker-weekdays { margin-bottom:3px; color:var(--muted); font-size:10px; font-weight:600; }
+  .date-picker-weekdays span { padding:3px 0; }
+  .date-picker-day { width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; padding:0; border:1px solid transparent; font-size:12px; }
+  .date-picker-day:hover { border-color:var(--border); }
+  .date-picker-day.today { color:var(--accent); border-color:var(--accent); }
+  .date-picker-day.selected { background:var(--accent); color:#fff; }
+  .date-picker-empty { aspect-ratio:1; }
+  .date-picker-today { width:100%; margin-top:8px; padding:6px; border-top:1px solid var(--border); border-radius:0; color:var(--accent); font-size:12px; font-weight:600; }
   .daily-panel .target-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.03); color: var(--muted); margin-left: auto; }
   .daily-panel .date-section { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
   .daily-panel .section-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -264,7 +284,10 @@
       <div class="daily-panel" id="dailyPanel">
         <div class="head">
           <button class="daily-back" id="backCalendar" type="button">← Calendar</button>
-          <div class="date" id="dailyDate">—</div>
+          <div class="date-picker daily-date-picker" id="dailyDatePicker">
+            <input class="daily-date-input" id="dailyDateInput" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Selected day (YYYY-MM-DD)">
+            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose day"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><button type="button" class="date-picker-today" data-date-today>Today</button></div>
+          </div>
           <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
         </div>
         <div class="progress" id="dailyProgress" style="display:none;">
@@ -354,7 +377,12 @@
           <option value="gain">Gain weight</option>
         </select></div>
         <div class="field"><label>Target weight (kg)</label><input type="number" id="cTargetW" min="20" max="300" step="0.1" placeholder="Enter target"></div>
-        <div class="field"><label>Desired target date</label><input type="date" id="cTargetDate"></div>
+        <div class="field"><label for="cTargetDate">Desired target date</label>
+          <div class="date-picker" id="targetDatePicker">
+            <input type="text" id="cTargetDate" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Desired target date (YYYY-MM-DD)">
+            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose target date"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><button type="button" class="date-picker-today" data-date-today>Today</button></div>
+          </div>
+        </div>
         <div style="grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
           <button type="button" class="btn-primary" id="btnCalc">Calculate target</button>
           <span id="calcWarn" style="font-size:12px; color:var(--muted);">Estimates only — not medical advice.</span>
@@ -439,6 +467,72 @@
 
   function iso(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
   function todayISO(){ return iso(new Date()); }
+  function isValidISODate(value){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value||'')) return false;
+    const [year,month,day]=value.split('-').map(Number);
+    const date=new Date(0); date.setHours(0,0,0,0); date.setFullYear(year,month-1,day);
+    return date.getFullYear()===year&&date.getMonth()===month-1&&date.getDate()===day;
+  }
+  function dateFromISO(value){
+    const [year,month,day]=value.split('-').map(Number);
+    const date=new Date(0); date.setHours(0,0,0,0); date.setFullYear(year,month-1,day); return date;
+  }
+  function setupDatePicker(rootId,inputId,onSelect){
+    const root=el(rootId),input=el(inputId),popup=root.querySelector('.date-picker-popover');
+    const heading=popup.querySelector('[data-date-heading]'),days=popup.querySelector('.date-picker-days');
+    let viewYear=new Date().getFullYear(),viewMonth=new Date().getMonth();
+    const close=()=>popup.classList.add('hidden');
+    function render(){
+      heading.textContent=new Date(viewYear,viewMonth,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+      days.innerHTML='';
+      const first=new Date(viewYear,viewMonth,1).getDay();
+      const count=new Date(viewYear,viewMonth+1,0).getDate();
+      const selected=isValidISODate(input.value)?input.value:'';
+      const today=todayISO();
+      for(let i=0;i<first;i++){ const blank=document.createElement('span'); blank.className='date-picker-empty'; days.appendChild(blank); }
+      for(let day=1;day<=count;day++){
+        const date=`${String(viewYear).padStart(4,'0')}-${String(viewMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const button=document.createElement('button'); button.type='button'; button.className='date-picker-day'; button.textContent=day; button.setAttribute('aria-label',date); button.setAttribute('aria-pressed',String(date===selected));
+        if(date===today) button.classList.add('today');
+        if(date===selected) button.classList.add('selected');
+        button.addEventListener('click',()=>choose(date));
+        days.appendChild(button);
+      }
+    }
+    function open(){
+      const date=isValidISODate(input.value)?dateFromISO(input.value):new Date();
+      viewYear=date.getFullYear(); viewMonth=date.getMonth();
+      render(); popup.classList.remove('hidden');
+    }
+    function choose(date){
+      input.value=date; input.setCustomValidity(''); input.removeAttribute('aria-invalid');
+      close(); if(onSelect) onSelect(date);
+    }
+    function commitTypedDate(){
+      if(!input.value&&!onSelect){ input.setCustomValidity(''); input.removeAttribute('aria-invalid'); close(); return; }
+      if(!isValidISODate(input.value)){ input.setCustomValidity('Enter a valid date using YYYY-MM-DD.'); input.setAttribute('aria-invalid','true'); input.reportValidity(); return; }
+      input.setCustomValidity(''); input.removeAttribute('aria-invalid'); close();
+      const date=dateFromISO(input.value); viewYear=date.getFullYear(); viewMonth=date.getMonth();
+      if(onSelect) onSelect(input.value);
+    }
+    input.addEventListener('focus',open);
+    input.addEventListener('input',()=>{
+      const valid=isValidISODate(input.value);
+      input.setCustomValidity(input.value&&!valid?'Enter a valid date using YYYY-MM-DD.':'');
+      if(input.value&&!valid) input.setAttribute('aria-invalid','true'); else input.removeAttribute('aria-invalid');
+      if(valid){ const date=dateFromISO(input.value); viewYear=date.getFullYear(); viewMonth=date.getMonth(); if(!popup.classList.contains('hidden')) render(); }
+    });
+    input.addEventListener('change',commitTypedDate);
+    input.addEventListener('keydown',event=>{
+      if(event.key==='Enter'){ event.preventDefault(); commitTypedDate(); }
+      if(event.key==='Escape') close();
+    });
+    popup.querySelector('[data-date-prev]').addEventListener('click',()=>{ viewMonth--; if(viewMonth<0){viewMonth=11;viewYear--;} render(); });
+    popup.querySelector('[data-date-next]').addEventListener('click',()=>{ viewMonth++; if(viewMonth>11){viewMonth=0;viewYear++;} render(); });
+    popup.querySelector('[data-date-today]').addEventListener('click',()=>choose(todayISO()));
+    root.addEventListener('keydown',event=>{ if(event.key==='Escape') close(); });
+    document.addEventListener('click',event=>{ if(!root.contains(event.target)) close(); });
+  }
   function el(id){ return document.getElementById(id); }
   function toast(msg){ const t=el('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
 
@@ -628,7 +722,9 @@
   }
   function openDay(ds){
     state.selectedDate = ds;
-    el('dailyDate').textContent = new Date(ds).toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    el('dailyDateInput').value = ds;
+    el('dailyDateInput').setCustomValidity('');
+    el('dailyDateInput').removeAttribute('aria-invalid');
     el('dailyTargetChip').textContent = state.target ? `Target: ${state.target} kcal` : 'Target: not set';
     renderDailyPanel();
     el('dailyPanel').classList.add('open');
@@ -1062,6 +1158,7 @@
     const targetW = Number(el('cTargetW').value);
     const targetDateText = el('cTargetDate').value;
     if(!age || !height || !weight){ toast('Enter age, height and current weight.'); return; }
+    if(targetDateText && !isValidISODate(targetDateText)){ toast('Enter a valid target date using YYYY-MM-DD.'); return; }
     if(goal!=='maintain' && (!targetW || !targetDateText)){ toast('Enter a target weight and desired date.'); return; }
     if(goal==='lose' && targetW>=weight){ toast('For weight loss, target weight must be below current weight.'); return; }
     if(goal==='gain' && targetW<=weight){ toast('For weight gain, target weight must be above current weight.'); return; }
@@ -1104,6 +1201,8 @@
   });
 
   /* ============ Boot ============ */
+  setupDatePicker('dailyDatePicker','dailyDateInput',date=>openDay(date));
+  setupDatePicker('targetDatePicker','cTargetDate');
   loadState().then(()=>{
     updateHeaderChips();
     showSection('dashboard');
