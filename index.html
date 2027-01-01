@@ -134,7 +134,6 @@
   .date-picker-day.today { color:var(--accent); border-color:var(--accent); }
   .date-picker-day.selected { background:var(--accent); color:#fff; }
   .date-picker-empty { aspect-ratio:1; }
-  .date-picker-today { width:100%; margin-top:8px; padding:6px; border-top:1px solid var(--border); border-radius:0; color:var(--accent); font-size:12px; font-weight:600; }
   .daily-panel .target-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.03); color: var(--muted); margin-left: auto; }
   .daily-panel .date-section { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
   .daily-panel .section-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -286,7 +285,7 @@
           <button class="daily-back" id="backCalendar" type="button">← Calendar</button>
           <div class="date-picker daily-date-picker" id="dailyDatePicker">
             <input class="daily-date-input" id="dailyDateInput" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Selected day (YYYY-MM-DD)">
-            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose day"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><button type="button" class="date-picker-today" data-date-today>Today</button></div>
+            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose day"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div></div>
           </div>
           <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
         </div>
@@ -380,7 +379,7 @@
         <div class="field"><label for="cTargetDate">Desired target date</label>
           <div class="date-picker" id="targetDatePicker">
             <input type="text" id="cTargetDate" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Desired target date (YYYY-MM-DD)">
-            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose target date"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><button type="button" class="date-picker-today" data-date-today>Today</button></div>
+            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose target date"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div></div>
           </div>
         </div>
         <div style="grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -529,7 +528,6 @@
     });
     popup.querySelector('[data-date-prev]').addEventListener('click',()=>{ viewMonth--; if(viewMonth<0){viewMonth=11;viewYear--;} render(); });
     popup.querySelector('[data-date-next]').addEventListener('click',()=>{ viewMonth++; if(viewMonth>11){viewMonth=0;viewYear++;} render(); });
-    popup.querySelector('[data-date-today]').addEventListener('click',()=>choose(todayISO()));
     root.addEventListener('keydown',event=>{ if(event.key==='Escape') close(); });
     document.addEventListener('click',event=>{ if(!root.contains(event.target)) close(); });
   }
