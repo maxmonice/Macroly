@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-labelledby="title">
-  <title id="title">Macroly mark</title>
-  <rect x="1" y="1" width="38" height="38" rx="12" fill="#2563eb"/>
-  <path d="M9 29V13l11 10 11-10v16" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="31" cy="9" r="3.5" fill="#22c55e" stroke="#fff" stroke-width="1.5"/>
-</svg>

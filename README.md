@@ -82,7 +82,9 @@ To back up or restore data, open **More → Import / export** in the app. Restor
 ```text
 Macroly/
 ├── assets/
-│   ├── macroly-mark.svg     # App logo mark and favicon
+│   ├── macroly-icon.png     # App favicon
+│   ├── macroly-logo-dark.png
+│   ├── macroly-logo-light.png
 │   └── readme/              # PNG screenshots shown in this README
 ├── index.html               # App markup, styles, and JavaScript
 ├── LICENSE                  # MIT License
