@@ -1,6 +1,6 @@
 # Macroly
 
-Minimalist personal nutrition and body-weight tracking. Log daily calories, protein, fat, and carbohydrates, plus optional body weight, through a year-by-year calendar. View progress with calorie and weight charts, monthly/yearly statistics, and a Mifflin-St Jeor calorie calculator. All data stays on your device.
+Minimalist personal nutrition and body-weight tracking. Log daily calories, protein, fat, and carbohydrates, plus optional body weight, through a year-by-year calendar. Review nutrition averages and weight progress together in Statistics, and use the Mifflin-St Jeor calorie calculator. All data stays on your device.
 
 This is **not** a food diary: there is no food database, barcode scanner, meal tracking, or social features. You manually enter your daily totals.
 
@@ -13,9 +13,7 @@ This is **not** a food diary: there is no food database, barcode scanner, meal t
 - **Body weight tracking** — optional decimal kg entries, multiple measurements per year, latest weight and difference vs. the previous measurement.
 - **Daily progress overview** — animated calorie ring with consumed and remaining/exceeded totals, macro breakdown, and weight delta.
 - **Calorie calculator** — Mifflin-St Jeor BMR, activity-multiplied TDEE, goal-adjusted suggestion (lose/maintain/gain), time-to-target, safety floor, medical disclaimer.
-- **Weight progress chart** — line chart with 7d / 30d / 90d / 6mo / 1yr / all-time views; plots actual measurements only (no interpolation of missing days).
-- **Calorie intake chart** — daily calories over time with a target reference line; 7d / 30d / 1yr / all-time views.
-- **Statistics** — yearly summary and a monthly breakdown table (days logged, avg kcal, avg P/F/C, avg weight, weight start→end, days on target). Averages use only days with recorded data.
+- **Statistics** — average daily calories and macros, current and previous weight, weight change, and one weight progress chart with week / month / year ranges. Averages use only days with recorded data.
 - **JSON import/export** — back up or restore your data; import confirms before replacing existing records.
 - **Persistent local storage** — IndexedDB; survives refreshes and restarts. No account, no server.
 
