@@ -22,9 +22,8 @@
     --shadow: 0 1px 3px rgba(0,0,0,0.08);
     --radius: 12px;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f0f0f; --panel: #171717; --border: #2a2a2a; --ink: #e5e5e5; --muted: #a3a3a3; --day-success:#4ade80; --day-over:#f87171; }
-  }
+  :root[data-theme="white"] { color-scheme:light; }
+  :root[data-theme="dark"] { color-scheme:dark; --bg:#0f0f0f; --panel:#171717; --border:#2a2a2a; --ink:#e5e5e5; --muted:#a3a3a3; --day-success:#4ade80; --day-over:#f87171; }
   html, body { margin: 0; height: 100%; }
   body {
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
@@ -44,7 +43,7 @@
   /* ---------- Buttons ---------- */
   button { border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 10px; }
   button:hover { background: rgba(0,0,0,0.05); }
-  @media (prefers-color-scheme: dark) { button:hover { background: rgba(255,255,255,0.06); } }
+  :root[data-theme="dark"] button:hover { background:rgba(255,255,255,.06); }
   .btn-primary { background: var(--accent); color: #fff; font-weight: 600; padding: 8px 14px; }
   .btn-primary:hover { filter: brightness(0.92); }
   .btn-danger { color: var(--ink); }
@@ -68,7 +67,7 @@
   .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
   .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
   .stat { background: rgba(0,0,0,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
-  @media (prefers-color-scheme: dark) { .stat { background: rgba(255,255,255,0.03); } }
+  :root[data-theme="dark"] .stat { background:rgba(255,255,255,.03); }
   .stat .v { font-size: 17px; font-weight: 700; margin-top: 4px; }
   .stat .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .stat .delta { font-size: 12px; margin-top: 3px; }
@@ -86,6 +85,8 @@
   .tools-menu nav a { display:flex; align-items:center; gap:9px; }
   .tools-menu nav a .nav-icon { width:16px; height:16px; }
   .tools-menu nav a:hover { background:rgba(0,0,0,0.05); }
+  .tools-menu nav button.theme-toggle { color:var(--ink); padding:8px 10px; text-align:left; }
+  .tools-menu nav button.theme-toggle .nav-icon { width:16px; height:16px; }
   @media (max-width:560px) { header { padding:0 10px; gap:6px; } .meta { gap:5px; font-size:12px; } .meta .pill,.tools-menu summary { padding:4px 7px; font-size:11px; } }
   @media (max-width:560px) { .daily-date-picker { width:150px; } .daily-panel .head { gap:7px; } }
   /* ---------- Calendar ---------- */
@@ -106,12 +107,12 @@
   @media (max-width:560px) { .year-nav { gap:8px; } .calendar-controls { order:3; width:100%; margin-left:0; justify-content:space-between; } .calendar-range button { padding:5px 8px; } .calendar[data-month-count="1"],.calendar[data-month-count="3"],.calendar[data-month-count="6"],.calendar[data-month-count="12"] { grid-template-columns:1fr; } }
   .month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; background: var(--panel); }
   .month-head { background: rgba(0,0,0,0.03); border-bottom: 1px solid var(--border); padding: 8px 10px; font-weight: 700; font-size: 13px; color: var(--ink); }
-  @media (prefers-color-scheme: dark) { .month-head { background: rgba(255,255,255,0.04); } }
+  :root[data-theme="dark"] .month-head { background:rgba(255,255,255,.04); }
   .weeks { display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px; gap: 3px; }
   .wday { font-size: 10px; color: var(--muted); text-align: center; padding: 2px 0; text-transform: uppercase; letter-spacing: 0.04em; }
   .day { aspect-ratio: 1; border-radius: 8px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; position: relative; background: var(--panel); }
   .day:hover { background: rgba(0,0,0,0.03); border-color: var(--border); }
-  @media (prefers-color-scheme: dark) { .day:hover { background: rgba(255,255,255,0.04); } }
+  :root[data-theme="dark"] .day:hover { background:rgba(255,255,255,.04); }
   .day.empty { cursor: default; background: transparent; border: none; }
   .day.today { border-color: var(--accent); font-weight: 700; color: var(--accent); }
   .day.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
@@ -132,9 +133,9 @@
   .day.selected.exceeded { background:var(--day-over); border-color:var(--day-over); color:#fff; box-shadow:none; }
   .day-number { line-height:1.15; }
   .day-balance { display:none; max-width:100%; overflow:hidden; flex-direction:column; align-items:center; gap:1px; line-height:1; white-space:nowrap; }
-  .day-balance-value { max-width:100%; overflow:hidden; font-size:8px; font-weight:750; text-overflow:clip; }
-  .day-balance-context { font-size:6px; font-weight:700; letter-spacing:.025em; }
+  .day-balance-value { max-width:100%; overflow:hidden; font-size:11px; font-weight:750; text-overflow:clip; }
   .calendar[data-month-count="1"] .day-balance,.calendar[data-month-count="3"] .day-balance,.calendar[data-month-count="6"] .day-balance { display:flex; }
+  .calendar[data-month-count="1"] .day-balance-value { font-size:13px; }
   .day.target .day-balance { color:var(--day-success); }
   .day.exceeded .day-balance { color:var(--day-over); }
   .day.selected.target .day-balance,.day.selected.exceeded .day-balance { color:#fff; }
@@ -166,7 +167,7 @@
   .date-picker-month,.date-picker-year { min-height:38px; border:1px solid var(--border); background:rgba(0,0,0,.02); font-size:12px; font-weight:600; }
   .date-picker-month:hover,.date-picker-year:hover { border-color:var(--accent); color:var(--accent); }
   .date-picker-month.selected,.date-picker-year.selected { border-color:var(--accent); background:var(--accent); color:#fff; }
-  @media (prefers-color-scheme:dark) { .date-picker-month,.date-picker-year { background:rgba(255,255,255,.03); } }
+  :root[data-theme="dark"] .date-picker-month,:root[data-theme="dark"] .date-picker-year { background:rgba(255,255,255,.03); }
   .date-picker-month-toolbar { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; gap:6px; margin:0 0 10px; text-align:center; }
   .date-picker-month-toolbar button { border:1px solid var(--border); padding:4px; font-size:17px; line-height:1.2; }
   .date-picker-year-label { font-size:13px; font-weight:700; }
@@ -223,7 +224,7 @@
   @media (max-width: 640px) { .progress { grid-template-columns:1fr; gap:14px; } .calorie-ring-wrap { width:min(100%,200px); } .macro-summary { width:100%; } }
   .day-entries { display:flex; flex-direction:column; gap:8px; }
   .entry-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; align-items:center; padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,0.02); }
-  @media (prefers-color-scheme:dark) { .entry-card { background:rgba(255,255,255,0.025); } }
+  :root[data-theme="dark"] .entry-card { background:rgba(255,255,255,.025); }
   .entry-card-name { font-weight:650; overflow-wrap:anywhere; }
   .entry-card-summary { color:var(--muted); font-size:12px; grid-column:1; }
   .entry-card-actions { display:flex; gap:4px; grid-column:2; grid-row:1 / span 2; }
@@ -291,6 +292,8 @@
   <symbol id="icon-calendar-days" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></symbol>
   <symbol id="icon-chart-combined" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14v3M12 10v7M17 5v12"/><path d="m6 10 4-4 3 2 5-5"/></symbol>
   <symbol id="icon-arrow-left-right" viewBox="0 0 24 24"><path d="M17 8H3M7 4 3 8l4 4M7 16h14M17 12l4 4-4 4"/></symbol>
+  <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></symbol>
+  <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.5 15.2A8.7 8.7 0 0 1 8.8 3.5 9 9 0 1 0 20.5 15.2Z"/></symbol>
 </svg>
 <div class="shell">
   <header>
@@ -303,6 +306,7 @@
           <a data-section="dashboard"><svg class="ui-icon nav-icon" aria-hidden="true"><use href="#icon-calendar-days"/></svg><span>Calendar</span></a>
           <a data-section="stats"><svg class="ui-icon nav-icon" aria-hidden="true"><use href="#icon-chart-combined"/></svg><span>Statistics</span></a>
           <a data-section="settings"><svg class="ui-icon nav-icon" aria-hidden="true"><use href="#icon-arrow-left-right"/></svg><span>Import / Export</span></a>
+          <button class="nav-item theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme"><svg class="ui-icon nav-icon" aria-hidden="true"><use id="themeIcon" href="#icon-moon"/></svg><span id="themeAction">Dark theme</span></button>
         </nav>
       </details>
     </div>
@@ -327,7 +331,7 @@
           </div>
         </div>
       </div>
-      <div id="calendarBalanceHint" class="calendar-balance-hint hidden">The number below each date is calories left or over target.</div>
+      <div id="calendarBalanceHint" class="calendar-balance-hint hidden">+ means calories left under target; - means calories over target.</div>
       <div id="calendar" class="calendar"></div>
     </section>
 
@@ -619,6 +623,17 @@
   }
   function el(id){ return document.getElementById(id); }
   function toast(msg){ const t=el('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
+  let activeTheme='white';
+  function setTheme(theme,persist=true){
+    activeTheme=theme==='dark'?'dark':'white';
+    document.documentElement.dataset.theme=activeTheme;
+    const white=activeTheme==='white';
+    el('themeAction').textContent=white?'Dark theme':'White theme';
+    el('themeIcon').setAttribute('href',white?'#icon-moon':'#icon-sun');
+    el('themeToggle').setAttribute('aria-label',`Switch to ${white?'dark':'white'} theme`);
+    if(persist){ try{ localStorage.setItem('macroly-theme',activeTheme); }catch{} }
+    if(!el('sec-stats').classList.contains('hidden')) renderStatistics();
+  }
 
   /* ============ IndexedDB persistence ============ */
   function openDB(){
@@ -737,9 +752,9 @@
     state.calendarStartMonthIndex+=direction*state.calendarMonthCount;
     renderCalendar();
   }
-  function formatCalendarBalance(value,compact=true){
-    const amount=Math.abs(value);
-    return compact&&amount>=1000?`${(amount/1000).toFixed(amount>=10000?0:1).replace(/\.0$/,'')}k`:amount.toLocaleString();
+  function formatCalendarBalance(value){
+    const amount=Math.abs(value).toLocaleString();
+    return value>0?`+${amount}`:value<0?`-${amount}`:'0';
   }
   function renderCalendar(){
     const count=state.calendarMonthCount;
@@ -785,7 +800,6 @@
             const number=document.createElement('span'); number.className='day-number'; number.textContent=n; dayEl.appendChild(number);
             const balance=document.createElement('span'); balance.className='day-balance';
             const balanceValue=document.createElement('span'); balanceValue.className='day-balance-value'; balance.appendChild(balanceValue);
-            const balanceContext=document.createElement('span'); balanceContext.className='day-balance-context'; balance.appendChild(balanceContext);
             dayEl.appendChild(balance);
             if(ds===today) dayEl.classList.add('today');
             if(ds===state.selectedDate) dayEl.classList.add('selected');
@@ -820,15 +834,14 @@
           const delta=Math.round(Number(state.target)-Number(nut.calories||0));
           if(delta<0) d.classList.add('exceeded'); else d.classList.add('target');
           if(balance){
-            balance.querySelector('.day-balance-value').textContent=formatCalendarBalance(delta,state.calendarMonthCount!==1);
-            balance.querySelector('.day-balance-context').textContent=delta<0?'OVER':delta>0?'LEFT':'ON TARGET';
+            balance.querySelector('.day-balance-value').textContent=formatCalendarBalance(delta);
             balance.title=delta<0?`${Math.abs(delta).toLocaleString()} kcal over target`:delta>0?`${delta.toLocaleString()} kcal left to target`:'At calorie target';
           }
         } else if(balance){
-          balance.querySelector('.day-balance-value').textContent=''; balance.querySelector('.day-balance-context').textContent=''; balance.removeAttribute('title');
+          balance.querySelector('.day-balance-value').textContent=''; balance.removeAttribute('title');
         }
       } else if(balance){
-        balance.querySelector('.day-balance-value').textContent=''; balance.querySelector('.day-balance-context').textContent=''; balance.removeAttribute('title');
+        balance.querySelector('.day-balance-value').textContent=''; balance.removeAttribute('title');
       }
     });
   }
@@ -1156,13 +1169,14 @@
     canvas.style.display='block';
     empty.classList.add('hidden');
     const first=points[0],last=points[points.length-1];
+    const chartText=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim();
     statsWeightChart=new Chart(canvas.getContext('2d'),{
       type:'line',
       data:{labels:points.map(point=>new Date(`${point.date}T00:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric'})),datasets:[{
         label:'Weight (kg)',data:points.map(point=>point.weight),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.10)',fill:false,tension:0.2,pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'#8b5cf6'
       }]},
       options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},
-        scales:{x:{grid:{display:false}},y:{title:{display:true,text:'kg'},beginAtZero:false}},animation:{duration:180}}
+        scales:{x:{grid:{display:false},ticks:{color:chartText}},y:{title:{display:true,text:'kg',color:chartText},ticks:{color:chartText},beginAtZero:false}},animation:{duration:180}}
     });
   }
 
@@ -1284,6 +1298,13 @@
     if(suggested>tdee+500) warnings.push('The estimate requires a large daily surplus. Consider a closer target or a later date.');
     return {suggested, ratePerWeek, time, warnings};
   }
+  let savedTheme='white';
+  try{ if(localStorage.getItem('macroly-theme')==='dark') savedTheme='dark'; }catch{}
+  setTheme(savedTheme,false);
+  el('themeToggle').addEventListener('click',()=>{
+    setTheme(activeTheme==='white'?'dark':'white');
+    const menu=document.querySelector('.tools-menu'); if(menu) menu.open=false;
+  });
   el('btnCalc').addEventListener('click',()=>{
     const age = Number(el('cAge').value);
     const sex = el('cSex').value;

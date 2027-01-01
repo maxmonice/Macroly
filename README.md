@@ -11,6 +11,8 @@ Macroly is a personal calorie, macro, and body-weight tracker. Use the yearly ca
 - **Statistics:** view average calories and macros, weight change, and a weight chart with week, month, and year ranges.
 - **Calorie calculator:** estimate BMR with Mifflin-St Jeor, estimate TDEE, and calculate a daily target for a weight goal and date. Estimates include safety warnings and are not guaranteed outcomes.
 - **Date selection:** choose a date from a calendar, jump between months, select a month and year, or type a valid `YYYY-MM-DD` date.
+- **Calendar views:** show 1, 3, 6, or 12 months. Zoomed-in views show the signed calorie difference from target on each logged day.
+- **Themes:** Macroly opens in the white theme, with a dark theme switch in the **More** menu.
 - **Import and export:** save a JSON backup or restore records from a backup.
 - **Local persistence:** IndexedDB keeps data available after refreshes and browser restarts.
 
