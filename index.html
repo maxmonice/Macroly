@@ -125,7 +125,6 @@
   .date-picker-popover { position:absolute; z-index:30; top:calc(100% + 7px); left:0; width:min(288px,calc(100vw - 44px)); padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.16); }
   .date-picker-toolbar { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; gap:6px; margin-bottom:8px; text-align:center; }
   .date-picker-toolbar .date-picker-heading { justify-self:center; padding:4px 8px; border-radius:7px; color:var(--ink); font-size:13px; font-weight:700; }
-  .date-picker-toolbar .date-picker-heading::after { content:'⌄'; margin-left:5px; color:var(--muted); font-size:12px; }
   .date-picker-toolbar button { border:1px solid var(--border); padding:3px; font-size:20px; line-height:1.1; }
   .date-picker-weekdays,.date-picker-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
   .date-picker-weekdays { margin-bottom:3px; color:var(--muted); font-size:10px; font-weight:600; }
@@ -143,7 +142,11 @@
   .date-picker-month-toolbar { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; gap:6px; margin:0 0 10px; text-align:center; }
   .date-picker-month-toolbar button { border:1px solid var(--border); padding:4px; font-size:17px; line-height:1.2; }
   .date-picker-year-label { font-size:13px; font-weight:700; }
-  .daily-panel .target-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.03); color: var(--muted); margin-left: auto; }
+  .daily-panel .target-chip { display:inline-flex; align-items:center; gap:8px; margin-left:auto; padding:6px 11px; border:1px solid color-mix(in srgb,var(--accent) 22%,var(--border)); border-radius:10px; background:color-mix(in srgb,var(--accent) 6%,var(--panel)); color:var(--ink); }
+  .daily-panel .target-chip .ui-icon { width:17px; height:17px; color:var(--accent); }
+  .target-chip-copy { display:flex; flex-direction:column; gap:1px; line-height:1.15; }
+  .target-chip-label { color:var(--muted); font-size:9px; font-weight:700; letter-spacing:.055em; text-transform:uppercase; }
+  .target-chip-value { color:var(--accent); font-size:13px; font-weight:750; white-space:nowrap; }
   .daily-panel .date-section { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
   .daily-panel .section-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .daily-panel .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -299,7 +302,7 @@
             <input class="daily-date-input" id="dailyDateInput" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Selected day (YYYY-MM-DD)">
             <div class="date-picker-popover hidden" role="dialog" aria-label="Choose day"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><button type="button" class="date-picker-heading" data-date-heading aria-label="Choose month and year"></button><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><div class="date-picker-month-panel hidden"><div class="date-picker-month-toolbar"><button type="button" data-date-prev-year aria-label="Previous year">‹</button><button type="button" class="date-picker-year-label" data-date-year></button><button type="button" data-date-next-year aria-label="Next year">›</button></div><div class="date-picker-months"></div></div><div class="date-picker-year-panel hidden"><div class="date-picker-month-toolbar"><button type="button" data-date-prev-decade aria-label="Previous years">‹</button><span class="date-picker-year-label" data-date-decade></span><button type="button" data-date-next-decade aria-label="Next years">›</button></div><div class="date-picker-years"></div></div></div>
           </div>
-          <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
+          <span class="target-chip" id="dailyTargetChip"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg><span class="target-chip-copy"><span class="target-chip-label">Daily target</span><strong class="target-chip-value" id="dailyTargetValue">Not set</strong></span></span>
         </div>
         <div class="progress" id="dailyProgress" style="display:none;">
           <div class="calorie-ring-wrap">
@@ -766,7 +769,7 @@
     el('dailyDateInput').value = ds;
     el('dailyDateInput').setCustomValidity('');
     el('dailyDateInput').removeAttribute('aria-invalid');
-    el('dailyTargetChip').textContent = state.target ? `Target: ${state.target} kcal` : 'Target: not set';
+    updateDailyTargetChip();
     renderDailyPanel();
     el('dailyPanel').classList.add('open');
     document.querySelectorAll('.day[data-date]').forEach(d=>d.classList.toggle('selected', d.dataset.date===ds));
@@ -789,6 +792,7 @@
 
   function renderDailyPanel(){
     const ds = state.selectedDate;
+    updateDailyTargetChip();
     const nut=dayTotals(ds);
     el('fNotes').value=state.nutrition[ds]?.notes||'';
     const w = weightsFor(ds)[0];
@@ -1010,6 +1014,10 @@
 
   function updateHeaderChips(){
     el('targetChip').innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>${state.target ? `Target: ${state.target} kcal` : 'Target: — kcal'}`;
+    updateDailyTargetChip();
+  }
+  function updateDailyTargetChip(){
+    el('dailyTargetValue').textContent=state.target?`${Math.round(state.target).toLocaleString()} kcal`:'Not set';
   }
 
   let statsWeightChart=null;
