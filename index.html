@@ -213,14 +213,14 @@
             <div class="field"><label>Carbs (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
             <div class="field notes"><label>Notes</label><textarea id="fNotes" placeholder="Optional daily notes"></textarea></div>
           </div>
-          <div class="calc-note" id="calcNote">Macro calories: protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.</div>
+          <div class="calc-note" id="macroCalPreview">Estimated from macros: 0 kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.</div>
+          <button class="btn-primary" id="btnSave" style="margin-top:10px;">Save day</button>
         </div>
         <div class="date-section">
           <div class="section-title">Body Weight</div>
           <div class="grid">
             <div class="field"><label>Weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
             <div class="field" style="align-self:end; display:flex; flex-direction:column; gap:5px; justify-content:flex-end;">
-              <button class="btn-primary" id="btnSave">Save</button>
               <button class="btn-outline btn-danger" id="btnDelete" style="display:none;">Delete entry</button>
             </div>
           </div>
@@ -510,6 +510,7 @@
     el('fFat').value = nut && nut.fat!==null && nut.fat!==undefined ? nut.fat : '';
     el('fCarb').value = nut && nut.carbs!==null && nut.carbs!==undefined ? nut.carbs : '';
     el('fNotes').value = nut ? nut.notes : '';
+    updateMacroCalPreview();
     el('fWeight').value = '';
     const w = weightsFor(ds)[0];
     if(w) el('fWeight').value = w.weight;
@@ -518,6 +519,15 @@
     updateDailyProgress(nut);
     renderWeightDelta(ds);
   }
+
+  function updateMacroCalPreview(){
+    const protein = Number(el('fProt').value)||0;
+    const fat = Number(el('fFat').value)||0;
+    const carbs = Number(el('fCarb').value)||0;
+    const kcal = Math.round(protein*4 + fat*9 + carbs*4);
+    el('macroCalPreview').textContent = `Estimated from macros: ${kcal} kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.`;
+  }
+  ['fProt','fFat','fCarb'].forEach(id=>el(id).addEventListener('input',updateMacroCalPreview));
 
   function renderWeightDelta(ds){
     const w = weightsFor(ds)[0];
