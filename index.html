@@ -393,7 +393,13 @@
   }
   async function putNutrition(entry){ tx('nutrition','readwrite').put(entry); }
   async function delNutrition(date){ tx('nutrition','readwrite').delete(date); }
-  async function addWeight(entry){ return tx('weights','readwrite').add({date: entry.date, weight: entry.weight}); }
+  async function addWeight(entry){
+    return new Promise((resolve,reject)=>{
+      const req = tx('weights','readwrite').add({date: entry.date, weight: entry.weight});
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
   async function delWeight(id){ tx('weights','readwrite').delete(id); }
   async function setTarget(value){ tx('settings','readwrite').put({id:'target', value}); }
 
@@ -822,14 +828,22 @@
     const text = await file.text();
     let data;
     try { data = JSON.parse(text); } catch{ toast('Invalid JSON file'); e.target.value=''; return; }
-    if(!data || !data.nutrition || !Array.isArray(data.weights)){ toast('Unrecognized export format'); e.target.value=''; return; }
+    const nutritionRows = Array.isArray(data?.nutrition) ? data.nutrition :
+      (data?.nutrition && typeof data.nutrition==='object' ? Object.values(data.nutrition) : null);
+    if(!nutritionRows || !Array.isArray(data.weights) || nutritionRows.some(n=>!n || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) ||
+      data.weights.some(w=>!w || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !Number.isFinite(Number(w.weight)))){
+      toast('Unrecognized export format'); e.target.value=''; return;
+    }
     state.nutrition = {};
-    (data.nutrition||[]).forEach(n=>{ if(n.date) state.nutrition[n.date]=n; });
-    state.weights = (data.weights||[]).sort((a,b)=>(a.id||0)-(b.id||0));
+    nutritionRows.forEach(n=>{ state.nutrition[n.date]=n; });
+    state.weights = [];
     if(data.target!==undefined){ state.target = data.target; await setTarget(data.target); }
     await clearStore('nutrition'); await clearStore('weights');
-    for(const [date,n] of Object.entries(state.nutrition)) await putNutrition(n);
-    for(const w of state.weights) await addWeight({date:w.date, weight:w.weight});
+    for(const n of Object.values(state.nutrition)) await putNutrition(n);
+    for(const w of data.weights){
+      const id = await addWeight({date:w.date, weight:Number(w.weight)});
+      state.weights.push({id, date:w.date, weight:Number(w.weight)});
+    }
     applyDayIndicators();
     updateHeaderChips();
     if(!el('sec-daily').classList.contains('hidden')) renderDailyPanel();
