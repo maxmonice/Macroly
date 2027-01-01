@@ -124,7 +124,8 @@
   .daily-date-input { font-size:14px !important; font-weight:650 !important; }
   .date-picker-popover { position:absolute; z-index:30; top:calc(100% + 7px); left:0; width:min(288px,calc(100vw - 44px)); padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--panel); color:var(--ink); box-shadow:0 12px 30px rgba(0,0,0,.16); }
   .date-picker-toolbar { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; gap:6px; margin-bottom:8px; text-align:center; }
-  .date-picker-toolbar strong { font-size:13px; }
+  .date-picker-toolbar .date-picker-heading { justify-self:center; padding:4px 8px; border-radius:7px; color:var(--ink); font-size:13px; font-weight:700; }
+  .date-picker-toolbar .date-picker-heading::after { content:'⌄'; margin-left:5px; color:var(--muted); font-size:12px; }
   .date-picker-toolbar button { border:1px solid var(--border); padding:3px; font-size:20px; line-height:1.1; }
   .date-picker-weekdays,.date-picker-days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; text-align:center; }
   .date-picker-weekdays { margin-bottom:3px; color:var(--muted); font-size:10px; font-weight:600; }
@@ -134,6 +135,14 @@
   .date-picker-day.today { color:var(--accent); border-color:var(--accent); }
   .date-picker-day.selected { background:var(--accent); color:#fff; }
   .date-picker-empty { aspect-ratio:1; }
+  .date-picker-months,.date-picker-years { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .date-picker-month,.date-picker-year { min-height:38px; border:1px solid var(--border); background:rgba(0,0,0,.02); font-size:12px; font-weight:600; }
+  .date-picker-month:hover,.date-picker-year:hover { border-color:var(--accent); color:var(--accent); }
+  .date-picker-month.selected,.date-picker-year.selected { border-color:var(--accent); background:var(--accent); color:#fff; }
+  @media (prefers-color-scheme:dark) { .date-picker-month,.date-picker-year { background:rgba(255,255,255,.03); } }
+  .date-picker-month-toolbar { display:grid; grid-template-columns:34px 1fr 34px; align-items:center; gap:6px; margin:0 0 10px; text-align:center; }
+  .date-picker-month-toolbar button { border:1px solid var(--border); padding:4px; font-size:17px; line-height:1.2; }
+  .date-picker-year-label { font-size:13px; font-weight:700; }
   .daily-panel .target-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.03); color: var(--muted); margin-left: auto; }
   .daily-panel .date-section { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
   .daily-panel .section-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -153,6 +162,9 @@
   .calc-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px; }
   .field input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 14px; }
   .field input:focus { outline: none; border-color: var(--accent); }
+  .field select { appearance:none; width:100%; min-height:38px; padding:8px 34px 8px 10px; border:1px solid var(--border); border-radius:8px; background-color:var(--panel); background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%); background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%; background-size:5px 5px,5px 5px; background-repeat:no-repeat; color:var(--ink); font:inherit; cursor:pointer; }
+  .field select:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 14%,transparent); }
+  .field select option { background:var(--panel); color:var(--ink); }
   .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .calc-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
   .notes { grid-column: 1 / -1; }
@@ -285,7 +297,7 @@
           <button class="daily-back" id="backCalendar" type="button">← Calendar</button>
           <div class="date-picker daily-date-picker" id="dailyDatePicker">
             <input class="daily-date-input" id="dailyDateInput" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Selected day (YYYY-MM-DD)">
-            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose day"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div></div>
+            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose day"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><button type="button" class="date-picker-heading" data-date-heading aria-label="Choose month and year"></button><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><div class="date-picker-month-panel hidden"><div class="date-picker-month-toolbar"><button type="button" data-date-prev-year aria-label="Previous year">‹</button><button type="button" class="date-picker-year-label" data-date-year></button><button type="button" data-date-next-year aria-label="Next year">›</button></div><div class="date-picker-months"></div></div><div class="date-picker-year-panel hidden"><div class="date-picker-month-toolbar"><button type="button" data-date-prev-decade aria-label="Previous years">‹</button><span class="date-picker-year-label" data-date-decade></span><button type="button" data-date-next-decade aria-label="Next years">›</button></div><div class="date-picker-years"></div></div></div>
           </div>
           <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
         </div>
@@ -379,7 +391,7 @@
         <div class="field"><label for="cTargetDate">Desired target date</label>
           <div class="date-picker" id="targetDatePicker">
             <input type="text" id="cTargetDate" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="YYYY-MM-DD" aria-label="Desired target date (YYYY-MM-DD)">
-            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose target date"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><strong data-date-heading></strong><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div></div>
+            <div class="date-picker-popover hidden" role="dialog" aria-label="Choose target date"><div class="date-picker-toolbar"><button type="button" data-date-prev aria-label="Previous month">‹</button><button type="button" class="date-picker-heading" data-date-heading aria-label="Choose month and year"></button><button type="button" data-date-next aria-label="Next month">›</button></div><div class="date-picker-weekdays" aria-hidden="true"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div><div class="date-picker-days"></div><div class="date-picker-month-panel hidden"><div class="date-picker-month-toolbar"><button type="button" data-date-prev-year aria-label="Previous year">‹</button><button type="button" class="date-picker-year-label" data-date-year></button><button type="button" data-date-next-year aria-label="Next year">›</button></div><div class="date-picker-months"></div></div><div class="date-picker-year-panel hidden"><div class="date-picker-month-toolbar"><button type="button" data-date-prev-decade aria-label="Previous years">‹</button><span class="date-picker-year-label" data-date-decade></span><button type="button" data-date-next-decade aria-label="Next years">›</button></div><div class="date-picker-years"></div></div></div>
           </div>
         </div>
         <div style="grid-column:1/-1; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
@@ -479,10 +491,20 @@
   function setupDatePicker(rootId,inputId,onSelect){
     const root=el(rootId),input=el(inputId),popup=root.querySelector('.date-picker-popover');
     const heading=popup.querySelector('[data-date-heading]'),days=popup.querySelector('.date-picker-days');
+    const dayToolbar=popup.querySelector('.date-picker-toolbar'),weekdays=popup.querySelector('.date-picker-weekdays');
+    const monthPanel=popup.querySelector('.date-picker-month-panel'),yearPanel=popup.querySelector('.date-picker-year-panel');
+    const monthGrid=popup.querySelector('.date-picker-months'),yearGrid=popup.querySelector('.date-picker-years');
+    const yearLabel=popup.querySelector('[data-date-year]'),decadeLabel=popup.querySelector('[data-date-decade]');
     let viewYear=new Date().getFullYear(),viewMonth=new Date().getMonth();
+    let viewMode='days';
     const close=()=>popup.classList.add('hidden');
     function render(){
       heading.textContent=new Date(viewYear,viewMonth,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+      dayToolbar.classList.toggle('hidden',viewMode!=='days');
+      weekdays.classList.toggle('hidden',viewMode!=='days');
+      days.classList.toggle('hidden',viewMode!=='days');
+      monthPanel.classList.toggle('hidden',viewMode!=='months');
+      yearPanel.classList.toggle('hidden',viewMode!=='years');
       days.innerHTML='';
       const first=new Date(viewYear,viewMonth,1).getDay();
       const count=new Date(viewYear,viewMonth+1,0).getDate();
@@ -497,15 +519,30 @@
         button.addEventListener('click',()=>choose(date));
         days.appendChild(button);
       }
+      yearLabel.textContent=viewYear;
+      monthGrid.innerHTML='';
+      MONTHS.forEach((month,index)=>{
+        const button=document.createElement('button'); button.type='button'; button.className='date-picker-month'; button.textContent=month.slice(0,3); button.setAttribute('aria-label',month);
+        if(index===viewMonth) button.classList.add('selected');
+        button.addEventListener('click',()=>{ viewMonth=index; viewMode='days'; render(); }); monthGrid.appendChild(button);
+      });
+      yearGrid.innerHTML='';
+      const firstYear=Math.floor(viewYear/12)*12;
+      decadeLabel.textContent=`${firstYear}–${firstYear+11}`;
+      for(let year=firstYear;year<firstYear+12;year++){
+        const button=document.createElement('button'); button.type='button'; button.className='date-picker-year'; button.textContent=year;
+        if(year===viewYear) button.classList.add('selected');
+        button.addEventListener('click',()=>{ viewYear=year; viewMode='months'; render(); }); yearGrid.appendChild(button);
+      }
     }
     function open(){
       const date=isValidISODate(input.value)?dateFromISO(input.value):new Date();
       viewYear=date.getFullYear(); viewMonth=date.getMonth();
-      render(); popup.classList.remove('hidden');
+      viewMode='days'; render(); popup.classList.remove('hidden');
     }
     function choose(date){
       input.value=date; input.setCustomValidity(''); input.removeAttribute('aria-invalid');
-      close(); if(onSelect) onSelect(date);
+      viewMode='days'; close(); if(onSelect) onSelect(date);
     }
     function commitTypedDate(){
       if(!input.value&&!onSelect){ input.setCustomValidity(''); input.removeAttribute('aria-invalid'); close(); return; }
@@ -521,13 +558,19 @@
       if(input.value&&!valid) input.setAttribute('aria-invalid','true'); else input.removeAttribute('aria-invalid');
       if(valid){ const date=dateFromISO(input.value); viewYear=date.getFullYear(); viewMonth=date.getMonth(); if(!popup.classList.contains('hidden')) render(); }
     });
-    input.addEventListener('change',commitTypedDate);
+    input.addEventListener('blur',()=>setTimeout(()=>{ if(!root.contains(document.activeElement)) commitTypedDate(); },0));
     input.addEventListener('keydown',event=>{
       if(event.key==='Enter'){ event.preventDefault(); commitTypedDate(); }
       if(event.key==='Escape') close();
     });
     popup.querySelector('[data-date-prev]').addEventListener('click',()=>{ viewMonth--; if(viewMonth<0){viewMonth=11;viewYear--;} render(); });
     popup.querySelector('[data-date-next]').addEventListener('click',()=>{ viewMonth++; if(viewMonth>11){viewMonth=0;viewYear++;} render(); });
+    heading.addEventListener('click',()=>{ viewMode='months'; render(); });
+    yearLabel.addEventListener('click',()=>{ viewMode='years'; render(); });
+    popup.querySelector('[data-date-prev-year]').addEventListener('click',()=>{ viewYear--; render(); });
+    popup.querySelector('[data-date-next-year]').addEventListener('click',()=>{ viewYear++; render(); });
+    popup.querySelector('[data-date-prev-decade]').addEventListener('click',()=>{ viewYear-=12; render(); });
+    popup.querySelector('[data-date-next-decade]').addEventListener('click',()=>{ viewYear+=12; render(); });
     root.addEventListener('keydown',event=>{ if(event.key==='Escape') close(); });
     document.addEventListener('click',event=>{ if(!root.contains(event.target)) close(); });
   }
