@@ -20,15 +20,27 @@ Macroly is a manual tracker. It does not include a food database, barcode scanne
 
 ## Screenshots
 
-These local previews show the main Macroly views.
+Screenshots from the Macroly app:
 
-| Calendar | Daily logging | Statistics |
+| Year calendar | Statistics |
 |---|---|---|
-| ![Macroly yearly calendar preview](assets/readme/calendar-preview.svg) | ![Macroly daily logging preview](assets/readme/daily-preview.svg) | ![Macroly statistics preview](assets/readme/statistics-preview.svg) |
+| ![Macroly yearly calendar](assets/readme/07-calendar.png) | ![Macroly statistics](assets/readme/08-statistics.png) |
+
+| Calorie calculator | Add nutrition entry |
+|---|---|
+| ![Macroly calorie calculator](assets/readme/01-calculator.png) | ![Macroly add nutrition entry dialog](assets/readme/02-add-entry.png) |
+
+| Daily logging | Over-target day |
+|---|---|
+| ![Macroly daily nutrition and weight logging](assets/readme/03-day-1.png) | ![Macroly daily logging after exceeding the calorie target](assets/readme/04-day-4-over-target.png) |
+
+| Daily tracking | Weight history |
+|---|---|
+| ![Macroly daily nutrition and weight progress](assets/readme/05-day-14.png) | ![Macroly individual weight history](assets/readme/06-weight-history.png) |
 
 ## Technology stack
 
-- HTML5 and CSS3, with responsive layouts and system light/dark theme support
+- HTML5 and CSS3, with responsive layouts and selectable white/dark themes
 - Vanilla JavaScript; no build step or framework
 - [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API) for browser-local persistence
 - [Chart.js 3.9.1](https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js), loaded from jsDelivr, for the weight progress chart
@@ -54,7 +66,7 @@ To back up or restore data, open **More → Import / export** in the app. Restor
 ```text
 Macroly/
 ├── assets/
-│   └── readme/              # README interface preview images (SVG)
+│   └── readme/              # PNG screenshots shown in this README
 ├── index.html               # App markup, styles, and JavaScript
 ├── LICENSE                  # MIT License
 └── README.md                # Project documentation
