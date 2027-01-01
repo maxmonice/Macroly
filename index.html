@@ -173,14 +173,21 @@
   .entry-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:2px; }
   .weight-entry-row { display:grid; grid-template-columns:minmax(180px,260px) auto; align-items:end; gap:12px; }
   .weight-entry-row .btn-primary { min-height:37px; }
-  .weight-measurements { display:flex; flex-wrap:wrap; gap:6px; }
-  .weight-measurement { display:inline-flex; align-items:center; gap:4px; padding:2px; border:1px solid var(--border); border-radius:9px; }
-  .weight-measurement.selected { border-color:var(--accent); background:rgba(37,99,235,.06); }
-  .weight-measurement-select { display:inline-flex; align-items:center; gap:5px; padding:5px 7px; }
-  .weight-measurement-select .ui-icon { width:14px; height:14px; }
-  .weight-delete { display:inline-flex; align-items:center; justify-content:center; padding:5px; color:var(--muted); }
-  .weight-delete:hover { color:#b91c1c; background:rgba(185,28,28,.08); }
-  .weight-delete .ui-icon { width:15px; height:15px; }
+  .weight-history-link { align-self:flex-start; padding:3px 0; color:var(--muted); font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+  .weight-history-link:hover { color:var(--ink); background:transparent; }
+  .weight-history-dialog,.weight-edit-dialog { width:min(520px,calc(100vw - 28px)); max-width:none; padding:0; border:1px solid var(--border); border-radius:var(--radius); color:var(--ink); background:var(--panel); box-shadow:0 20px 70px rgba(0,0,0,.25); }
+  .weight-history-dialog::backdrop,.weight-edit-dialog::backdrop { background:rgba(0,0,0,.48); }
+  .weight-history-content,.weight-edit-dialog form { padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .weight-history-content h2,.weight-edit-dialog h2 { margin:0; font-size:17px; }
+  .weight-history-list { display:flex; flex-direction:column; gap:7px; max-height:min(55vh,440px); overflow:auto; }
+  .weight-history-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:center; gap:8px; padding:8px; border:1px solid var(--border); border-radius:9px; }
+  .weight-history-date { color:var(--muted); font-size:12px; }
+  .weight-history-value { font-size:14px; font-weight:650; white-space:nowrap; }
+  .weight-history-row .ui-icon { width:15px; height:15px; }
+  .weight-history-actions { display:flex; gap:4px; }
+  .weight-history-actions button { padding:5px 7px; }
+  .weight-edit-dialog .field input { width:100%; }
+  .weight-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
   @media (max-width:480px) { .weight-entry-row { grid-template-columns:1fr; } .weight-entry-row .btn-primary { justify-self:start; } }
   @media (max-width:420px) { .entry-form-grid { grid-template-columns:1fr; } .entry-card { grid-template-columns:1fr; } .entry-card-summary,.entry-card-actions { grid-column:1; grid-row:auto; } }
   .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); }
@@ -277,8 +284,8 @@
             <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Body weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
             <button class="btn-primary" id="btnSaveWeight" type="button">Save Weight</button>
           </div>
-          <div id="weightMeasurements" class="weight-measurements" aria-label="Weight measurements for this day"></div>
           <div style="font-size:12px; color:var(--muted); margin-top:6px;" id="weightDelta"></div>
+          <button class="weight-history-link" id="btnViewWeightHistory" type="button">View weight history</button>
         </div>
       </div>
     </section>
@@ -405,6 +412,21 @@
       <button class="btn-outline" id="btnCancelEntry" type="button">Cancel</button>
       <button class="btn-primary" id="btnSubmitEntry" type="submit">Add</button>
     </div>
+  </form>
+</dialog>
+<dialog id="weightHistoryDialog" class="weight-history-dialog" aria-labelledby="weightHistoryTitle">
+  <div class="weight-history-content">
+    <h2 id="weightHistoryTitle">Weight history</h2>
+    <div id="weightHistoryList" class="weight-history-list"></div>
+    <div class="weight-dialog-actions"><button class="btn-outline" id="btnCloseWeightHistory" type="button">Close</button></div>
+  </div>
+</dialog>
+<dialog id="weightEditDialog" class="weight-edit-dialog" aria-labelledby="weightEditTitle">
+  <form id="weightEditForm" method="dialog">
+    <h2 id="weightEditTitle">Edit weight measurement</h2>
+    <div id="weightEditDate" class="weight-history-date"></div>
+    <div class="field"><label for="weightEditValue">Body weight (kg)</label><input type="number" id="weightEditValue" min="0" step="0.1"></div>
+    <div class="weight-dialog-actions"><button class="btn-outline" id="btnCancelWeightEdit" type="button">Cancel</button><button class="btn-primary" type="submit">Save changes</button></div>
   </form>
 </dialog>
 <div id="toast"></div>
@@ -633,7 +655,7 @@
   function previousWeightFor(ds){
     const cur = weightsFor(ds);
     const curId = cur.length? cur[0].id : null;
-    const prev = state.weights.filter(x=> x.id < (curId||Infinity) && x.date !== ds).sort((a,b)=>b.id-a.id)[0];
+    const prev = state.weights.filter(x=> x.id < (curId||Infinity)).sort((a,b)=>b.id-a.id)[0];
     return prev || null;
   }
 
@@ -644,7 +666,6 @@
     const w = weightsFor(ds)[0];
     selectedWeightId=w?.id??null;
     el('fWeight').value=w?w.weight:'';
-    renderWeightMeasurements(ds);
     el('dailyProgress').style.display = nut ? 'grid' : 'none';
     updateDailyProgress(nut);
     renderDayEntries(ds);
@@ -674,31 +695,54 @@
     });
   }
 
-  function renderWeightMeasurements(ds){
-    const host=el('weightMeasurements');
+  function formatWeightDate(date){ return new Date(`${date}T00:00:00`).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
+  function renderWeightHistory(){
+    const host=el('weightHistoryList');
     host.innerHTML='';
-    const measurements=weightsFor(ds);
-    measurements.forEach((weight,index)=>{
-      const row=document.createElement('div');
-      row.className='weight-measurement'+(weight.id===selectedWeightId?' selected':'');
-      const select=document.createElement('button');
-      select.type='button'; select.className='weight-measurement-select';
-      select.setAttribute('aria-pressed',String(weight.id===selectedWeightId));
-      select.innerHTML=`<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Measurement ${measurements.length-index}: ${weight.weight} kg`;
-      select.addEventListener('click',()=>{
-        selectedWeightId=weight.id;
-        el('fWeight').value=weight.weight;
-        renderWeightMeasurements(ds);
-      });
-      const remove=document.createElement('button');
-      remove.type='button'; remove.className='weight-delete';
-      remove.setAttribute('aria-label',`Delete ${weight.weight} kg measurement`);
-      remove.title='Delete this measurement';
-      remove.innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"/></svg>';
-      remove.addEventListener('click',()=>deleteWeightMeasurement(weight.id));
-      row.append(select,remove); host.appendChild(row);
+    const allWeights=[...state.weights].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id-a.id);
+    if(!allWeights.length){
+      const empty=document.createElement('p'); empty.className='empty-state'; empty.textContent='No weight measurements recorded yet.'; host.appendChild(empty); return;
+    }
+    allWeights.forEach(weight=>{
+      const row=document.createElement('div'); row.className='weight-history-row';
+      const date=document.createElement('span'); date.className='weight-history-date'; date.textContent=formatWeightDate(weight.date);
+      const value=document.createElement('strong'); value.className='weight-history-value'; value.textContent=`${Number(weight.weight).toLocaleString(undefined,{maximumFractionDigits:1})} kg`;
+      const actions=document.createElement('div'); actions.className='weight-history-actions';
+      const edit=document.createElement('button'); edit.type='button'; edit.className='btn-outline'; edit.textContent='Edit'; edit.addEventListener('click',()=>openWeightEdit(weight.id));
+      const remove=document.createElement('button'); remove.type='button'; remove.className='btn-outline btn-danger'; remove.title='Delete this measurement'; remove.setAttribute('aria-label',`Delete ${weight.weight} kg measurement from ${formatWeightDate(weight.date)}`); remove.innerHTML='<svg class="ui-icon" aria-hidden="true"><use href="#icon-trash"/></svg>'; remove.addEventListener('click',()=>deleteWeightMeasurement(weight.id));
+      actions.append(edit,remove); row.append(date,value,actions); host.appendChild(row);
     });
   }
+  el('btnViewWeightHistory').addEventListener('click',()=>{ renderWeightHistory(); el('weightHistoryDialog').showModal(); });
+  el('btnCloseWeightHistory').addEventListener('click',()=>el('weightHistoryDialog').close());
+  let editingWeightId=null;
+  function openWeightEdit(id){
+    const weight=state.weights.find(item=>item.id===id);
+    if(!weight) return;
+    editingWeightId=id;
+    el('weightEditDate').textContent=formatWeightDate(weight.date);
+    el('weightEditValue').value=weight.weight;
+    el('weightEditDialog').showModal();
+    el('weightEditValue').focus();
+  }
+  el('btnCancelWeightEdit').addEventListener('click',()=>el('weightEditDialog').close());
+  el('weightEditForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const value=Number(el('weightEditValue').value);
+    if(!Number.isFinite(value)||value<=0){ toast('Enter a valid body weight.'); return; }
+    const weight=state.weights.find(item=>item.id===editingWeightId);
+    if(!weight) return;
+    await putWeight({...weight,weight:value});
+    state.weights=state.weights.map(item=>item.id===weight.id?{...item,weight:value}:item);
+    if(weight.id===selectedWeightId) el('fWeight').value=value;
+    el('weightEditDialog').close();
+    renderWeightHistory();
+    if(state.selectedDate) renderWeightDelta(state.selectedDate);
+    applyDayIndicators();
+    if(!el('sec-weight').classList.contains('hidden')) renderWeightChart();
+    if(!el('sec-stats').classList.contains('hidden')){ renderCalChart(); renderStatsYear(state.statsYear); }
+    toast('Weight updated');
+  });
   async function deleteWeightMeasurement(id){
     const weight=state.weights.find(item=>item.id===id);
     if(!weight||!confirm(`Delete the ${weight.weight} kg measurement for ${weight.date}?`)) return;
@@ -709,9 +753,11 @@
       selectedWeightId=next?.id??null;
       el('fWeight').value=next?next.weight:'';
     }
-    renderWeightMeasurements(state.selectedDate);
-    renderWeightDelta(state.selectedDate);
+    renderWeightHistory();
+    if(state.selectedDate) renderWeightDelta(state.selectedDate);
     applyDayIndicators();
+    if(!el('sec-weight').classList.contains('hidden')) renderWeightChart();
+    if(!el('sec-stats').classList.contains('hidden')){ renderCalChart(); renderStatsYear(state.statsYear); }
   }
 
   let editingEntryId=null;
@@ -784,9 +830,9 @@
     if(prev){
       const diff = (w.weight - prev.weight).toFixed(1);
       const previousText=Number(prev.weight).toLocaleString(undefined,{maximumFractionDigits:1});
-      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest weight: <b>${latestText} kg</b><br>Previous measurement: <b>${previousText} kg</b> · Difference: <span class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} kg</span>`;
+      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest weight: <b>${latestText} kg</b><br>Previous weight: <b>${previousText} kg</b> · Difference from previous: <span class="${diff>=0?'up':'down'}">${diff>=0?'+':''}${diff} kg</span>`;
     } else {
-      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest weight: <b>${latestText} kg</b><br>Previous measurement: Not available yet.`;
+      line.innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Latest weight: <b>${latestText} kg</b><br>Previous weight: Not available yet.`;
     }
   }
 
@@ -831,7 +877,7 @@
     }
     state.weights.sort((a,b)=>a.id-b.id);
     el('fWeight').value=weight;
-    renderWeightMeasurements(ds);
+    renderWeightHistory();
     renderWeightDelta(ds);
     applyDayIndicators();
   });
