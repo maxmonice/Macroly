@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Macroly calendar preview</title><desc id="desc">A dark Macroly dashboard with a yearly calendar and nutrition indicators.</desc>
+  <rect width="960" height="540" fill="#101010"/><rect width="960" height="54" fill="#171717"/><path d="M0 53.5h960" stroke="#2a2a2a"/>
+  <text x="30" y="35" fill="#f4f4f5" font-family="system-ui,sans-serif" font-size="20" font-weight="700">Macroly</text>
+  <rect x="730" y="13" width="105" height="28" rx="14" fill="#202020" stroke="#303030"/><text x="750" y="32" fill="#e5e7eb" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Target: 2,126 kcal</text>
+  <text x="36" y="95" fill="#f4f4f5" font-family="system-ui,sans-serif" font-size="22" font-weight="700">2027</text><text x="868" y="93" fill="#9ca3af" font-family="system-ui,sans-serif" font-size="14">‹   ›</text>
+  <g font-family="system-ui,sans-serif">
+    <g fill="#171717" stroke="#2a2a2a">
+      <rect x="30" y="115" width="215" height="120" rx="10"/><rect x="260" y="115" width="215" height="120" rx="10"/><rect x="490" y="115" width="215" height="120" rx="10"/><rect x="720" y="115" width="210" height="120" rx="10"/>
+      <rect x="30" y="250" width="215" height="120" rx="10"/><rect x="260" y="250" width="215" height="120" rx="10"/><rect x="490" y="250" width="215" height="120" rx="10"/><rect x="720" y="250" width="210" height="120" rx="10"/>
+      <rect x="30" y="385" width="215" height="120" rx="10"/><rect x="260" y="385" width="215" height="120" rx="10"/><rect x="490" y="385" width="215" height="120" rx="10"/><rect x="720" y="385" width="210" height="120" rx="10"/>
+    </g>
+    <g fill="#e5e7eb" font-size="13" font-weight="700"><text x="45" y="139">January</text><text x="275" y="139">February</text><text x="505" y="139">March</text><text x="735" y="139">April</text><text x="45" y="274">May</text><text x="275" y="274">June</text><text x="505" y="274">July</text><text x="735" y="274">August</text><text x="45" y="409">September</text><text x="275" y="409">October</text><text x="505" y="409">November</text><text x="735" y="409">December</text></g>
+    <g fill="#858585" font-size="8" text-anchor="middle"><text x="52" y="157">S   M   T   W   T   F   S</text><text x="282" y="157">S   M   T   W   T   F   S</text><text x="512" y="157">S   M   T   W   T   F   S</text><text x="742" y="157">S   M   T   W   T   F   S</text><text x="52" y="292">S   M   T   W   T   F   S</text><text x="282" y="292">S   M   T   W   T   F   S</text><text x="512" y="292">S   M   T   W   T   F   S</text><text x="742" y="292">S   M   T   W   T   F   S</text><text x="52" y="427">S   M   T   W   T   F   S</text><text x="282" y="427">S   M   T   W   T   F   S</text><text x="512" y="427">S   M   T   W   T   F   S</text><text x="742" y="427">S   M   T   W   T   F   S</text></g>
+    <g fill="#c8c8c8" font-size="9"><text x="48" y="178">1     2     3     4     5     6     7</text><text x="48" y="195">8     9    10   11   12   13   14</text><text x="48" y="212">15   16   17   18   19   20   21</text><text x="278" y="178">1     2     3     4     5     6     7</text><text x="278" y="195">8     9    10   11   12   13   14</text><text x="278" y="212">15   16   17   18   19   20   21</text><text x="508" y="178">1     2     3     4     5     6     7</text><text x="508" y="195">8     9    10   11   12   13   14</text><text x="738" y="178">1     2     3     4     5     6     7</text><text x="738" y="195">8     9    10   11   12   13   14</text></g>
+  </g>
+  <circle cx="109" cy="195" r="10" fill="#2563eb"/><circle cx="337" cy="195" r="10" fill="#15803d"/><circle cx="568" cy="195" r="10" fill="#2563eb"/>
+</svg>
