@@ -89,10 +89,21 @@
   @media (max-width:560px) { header { padding:0 10px; gap:6px; } .meta { gap:5px; font-size:12px; } .meta .pill,.tools-menu summary { padding:4px 7px; font-size:11px; } }
   @media (max-width:560px) { .daily-date-picker { width:150px; } .daily-panel .head { gap:7px; } }
   /* ---------- Calendar ---------- */
-  .year-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
+  .year-nav { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; padding:0 4px; }
   .year-nav h2 { margin: 0; font-size: 19px; font-weight: 700; }
-  .calendar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 768px) { .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .calendar-controls { display:flex; align-items:center; gap:7px; margin-left:auto; }
+  .calendar-controls-label { color:var(--muted); font-size:11px; font-weight:600; }
+  .calendar-range { display:flex; gap:2px; padding:3px; border:1px solid var(--border); border-radius:9px; background:rgba(0,0,0,.025); }
+  .calendar-range button { padding:5px 9px; color:var(--muted); font-size:11px; font-weight:650; white-space:nowrap; }
+  .calendar-range button.active { background:var(--accent); color:#fff; }
+  .calendar-nav { display:flex; gap:3px; }
+  .calendar-balance-hint { width:100%; margin:-5px 4px 2px; color:var(--muted); font-size:11px; }
+  .calendar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+  .calendar[data-month-count="6"],.calendar[data-month-count="3"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .calendar[data-month-count="1"] { grid-template-columns:minmax(260px,420px); justify-content:center; }
+  @media (max-width: 960px) { .calendar[data-month-count="6"],.calendar[data-month-count="3"] { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 768px) { .calendar[data-month-count="12"] { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:560px) { .year-nav { gap:8px; } .calendar-controls { order:3; width:100%; margin-left:0; justify-content:space-between; } .calendar-range button { padding:5px 8px; } .calendar[data-month-count="1"],.calendar[data-month-count="3"],.calendar[data-month-count="6"],.calendar[data-month-count="12"] { grid-template-columns:1fr; } }
   .month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; background: var(--panel); }
   .month-head { background: rgba(0,0,0,0.03); border-bottom: 1px solid var(--border); padding: 8px 10px; font-weight: 700; font-size: 13px; color: var(--ink); }
   @media (prefers-color-scheme: dark) { .month-head { background: rgba(255,255,255,0.04); } }
@@ -119,6 +130,12 @@
   .day.selected.target,.day.selected.exceeded { background:var(--accent); color:#fff; }
   .day.selected.target { box-shadow:inset 0 0 0 2px var(--day-success); }
   .day.selected.exceeded { background:var(--day-over); border-color:var(--day-over); color:#fff; box-shadow:none; }
+  .day-number { line-height:1.15; }
+  .day-balance { display:none; max-width:100%; overflow:hidden; font-size:8px; line-height:1; font-weight:700; text-overflow:clip; white-space:nowrap; }
+  .calendar[data-month-count="1"] .day-balance,.calendar[data-month-count="3"] .day-balance,.calendar[data-month-count="6"] .day-balance { display:block; }
+  .day.target .day-balance { color:var(--day-success); }
+  .day.exceeded .day-balance { color:var(--day-over); }
+  .day.selected.target .day-balance,.day.selected.exceeded .day-balance { color:#fff; }
   .day.muted { color: var(--muted); }
   /* ---------- Daily panel ---------- */
   .daily-panel { display: none; flex-direction: column; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 18px; box-shadow: var(--shadow); }
@@ -294,11 +311,21 @@
     <section id="sec-dashboard" class="card">
       <div class="year-nav">
         <h2 id="yearTitle">2026</h2>
-        <div>
-          <button class="icon-btn" id="prevYear">&lt;</button>
-          <button class="icon-btn" id="nextYear">&gt;</button>
+        <div class="calendar-controls">
+          <span class="calendar-controls-label">Months</span>
+          <div class="calendar-range" role="group" aria-label="Months visible">
+            <button type="button" data-calendar-months="1" aria-label="Show 1 month" aria-pressed="false">1</button>
+            <button type="button" data-calendar-months="3" aria-label="Show 3 months" aria-pressed="false">3</button>
+            <button type="button" data-calendar-months="6" aria-label="Show 6 months" aria-pressed="false">6</button>
+            <button type="button" data-calendar-months="12" aria-label="Show 12 months" aria-pressed="true">12</button>
+          </div>
+          <div class="calendar-nav">
+            <button class="icon-btn" id="prevYear" type="button" aria-label="Previous period">&lt;</button>
+            <button class="icon-btn" id="nextYear" type="button" aria-label="Next period">&gt;</button>
+          </div>
         </div>
       </div>
+      <div id="calendarBalanceHint" class="calendar-balance-hint hidden">Day values show target minus calories: + means under target, − means over.</div>
       <div id="calendar" class="calendar"></div>
     </section>
 
@@ -477,6 +504,8 @@
   /* ============ App state ============ */
   const state = {
     year: new Date().getFullYear(),
+    calendarMonthCount: 12,
+    calendarStartMonthIndex: new Date().getFullYear()*12,
     selectedDate: null,      // 'YYYY-MM-DD'
     target: null,            // kcal
     nutrition: {},           // date -> {date, calories, protein, fat, carbs, notes}
@@ -690,15 +719,49 @@
   el('targetChip').addEventListener('click',()=>showSection('calc'));
   el('backCalendar').addEventListener('click',()=>showSection('dashboard'));
 
-  el('prevYear').addEventListener('click',()=>{ state.year--; renderCalendar(); });
-  el('nextYear').addEventListener('click',()=>{ state.year++; renderCalendar(); });
+  el('prevYear').addEventListener('click',()=>moveCalendarPeriod(-1));
+  el('nextYear').addEventListener('click',()=>moveCalendarPeriod(1));
+  document.querySelectorAll('[data-calendar-months]').forEach(button=>button.addEventListener('click',()=>{
+    const count=Number(button.dataset.calendarMonths);
+    const index=state.selectedDate?(()=>{const d=dateFromISO(state.selectedDate);return d.getFullYear()*12+d.getMonth();})():state.calendarStartMonthIndex;
+    const year=Math.floor(index/12),month=((index%12)+12)%12;
+    state.calendarMonthCount=count;
+    state.calendarStartMonthIndex=count===12?year*12:year*12+Math.floor(month/count)*count;
+    renderCalendar();
+  }));
 
   /* ============ Calendar ============ */
+  function moveCalendarPeriod(direction){
+    state.calendarStartMonthIndex+=direction*state.calendarMonthCount;
+    renderCalendar();
+  }
+  function formatCalendarBalance(value,compact=true){
+    const amount=Math.abs(value);
+    const text=compact&&amount>=1000?`${(amount/1000).toFixed(amount>=10000?0:1).replace(/\.0$/,'')}k`:amount.toLocaleString();
+    return value>0?`+${text}`:value<0?`−${text}`:'0';
+  }
   function renderCalendar(){
-    el('yearTitle').textContent = state.year;
+    const count=state.calendarMonthCount;
+    const startYear=Math.floor(state.calendarStartMonthIndex/12);
+    const startMonth=((state.calendarStartMonthIndex%12)+12)%12;
+    const lastIndex=state.calendarStartMonthIndex+count-1;
+    const endYear=Math.floor(lastIndex/12);
+    const endMonth=((lastIndex%12)+12)%12;
+    state.year=startYear;
+    el('yearTitle').textContent=count===12?String(startYear):count===1?`${MONTHS[startMonth]} ${startYear}`:startYear===endYear?`${MONTHS[startMonth]} – ${MONTHS[endMonth]} ${startYear}`:`${MONTHS[startMonth]} ${startYear} – ${MONTHS[endMonth]} ${endYear}`;
     const cal = el('calendar'); cal.innerHTML = '';
+    cal.dataset.monthCount=String(count);
+    el('calendarBalanceHint').classList.toggle('hidden',count>6||!state.target);
+    document.querySelectorAll('[data-calendar-months]').forEach(button=>{
+      const active=Number(button.dataset.calendarMonths)===count;
+      button.classList.toggle('active',active);
+      button.setAttribute('aria-pressed',String(active));
+    });
     const today = todayISO();
-    for(let mi=0; mi<12; mi++){
+    for(let offset=0; offset<count; offset++){
+      const absoluteMonth=state.calendarStartMonthIndex+offset;
+      const year=Math.floor(absoluteMonth/12);
+      const mi=((absoluteMonth%12)+12)%12;
       const month = document.createElement('div'); month.className='month';
       const head = document.createElement('div'); head.className='month-head';
       head.innerHTML = `<span>${MONTHS[mi]}</span>`;
@@ -707,18 +770,19 @@
       DAYS.forEach(dn=>{ const dd=document.createElement('div'); dd.className='wday'; dd.textContent=dn; wd.appendChild(dd); });
       month.appendChild(wd);
 
-      const first = new Date(state.year, mi, 1);
+      const first = new Date(year, mi, 1);
       const startOffset = first.getDay();
-      const daysInMonth = new Date(state.year, mi+1, 0).getDate();
+      const daysInMonth = new Date(year, mi+1, 0).getDate();
       let cell = 0;
       for(let w=0; w<6; w++){
         for(let d=0; d<7; d++){
           const dayEl = document.createElement('div'); dayEl.className='day';
           const n = cell - startOffset + 1;
           if(n>=1 && n<=daysInMonth){
-            const ds = iso(new Date(state.year, mi, n));
-            dayEl.textContent = n;
+            const ds = iso(new Date(year, mi, n));
             dayEl.dataset.date = ds;
+            const number=document.createElement('span'); number.className='day-number'; number.textContent=n; dayEl.appendChild(number);
+            const balance=document.createElement('span'); balance.className='day-balance'; dayEl.appendChild(balance);
             if(ds===today) dayEl.classList.add('today');
             if(ds===state.selectedDate) dayEl.classList.add('selected');
             dayEl.addEventListener('click',()=> openDay(ds));
@@ -745,12 +809,21 @@
       const ds = d.dataset.date;
       d.classList.remove('recorded','nutrition','weight','both','target','exceeded');
       d.classList.add(dayStatus(ds));
+      const balance=d.querySelector('.day-balance');
       if(state.target){
         const nut = dayTotals(ds);
         if(nut){
-          const consumed=nut.calories;
-          if(consumed > state.target) d.classList.add('exceeded'); else d.classList.add('target');
+          const delta=Math.round(Number(state.target)-Number(nut.calories||0));
+          if(delta<0) d.classList.add('exceeded'); else d.classList.add('target');
+          if(balance){
+            balance.textContent=formatCalendarBalance(delta,count!==1);
+            balance.title=delta<0?`${Math.abs(delta).toLocaleString()} kcal over target`:delta>0?`${delta.toLocaleString()} kcal under target`:'On target';
+          }
+        } else if(balance){
+          balance.textContent=''; balance.removeAttribute('title');
         }
+      } else if(balance){
+        balance.textContent=''; balance.removeAttribute('title');
       }
     });
   }
