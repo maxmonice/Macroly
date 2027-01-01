@@ -157,6 +157,21 @@
   .macro-summary-kcal { margin-left:19px; color:var(--muted); font-size:11px; }
   .macro-summary-amount { flex:none; font-size:18px; font-weight:700; }
   @media (max-width: 640px) { .progress { grid-template-columns:1fr; gap:14px; } .calorie-ring-wrap { width:min(100%,200px); } .macro-summary { width:100%; } }
+  .day-entries { display:flex; flex-direction:column; gap:8px; }
+  .entry-card { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; align-items:center; padding:12px; border:1px solid var(--border); border-radius:10px; background:rgba(0,0,0,0.02); }
+  @media (prefers-color-scheme:dark) { .entry-card { background:rgba(255,255,255,0.025); } }
+  .entry-card-name { font-weight:650; overflow-wrap:anywhere; }
+  .entry-card-summary { color:var(--muted); font-size:12px; grid-column:1; }
+  .entry-card-actions { display:flex; gap:4px; grid-column:2; grid-row:1 / span 2; }
+  .note-hint { font-weight:400; text-transform:none; letter-spacing:0; }
+  .entry-dialog { width:min(520px,calc(100vw - 28px)); max-width:none; padding:0; border:1px solid var(--border); border-radius:var(--radius); color:var(--ink); background:var(--panel); box-shadow:0 20px 70px rgba(0,0,0,.25); }
+  .entry-dialog::backdrop { background:rgba(0,0,0,.48); }
+  .entry-dialog form { padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .entry-dialog h2 { margin:0; font-size:17px; }
+  .entry-dialog .field input { width:100%; }
+  .entry-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .entry-form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:2px; }
+  @media (max-width:420px) { .entry-form-grid { grid-template-columns:1fr; } .entry-card { grid-template-columns:1fr; } .entry-card-summary,.entry-card-actions { grid-column:1; grid-row:auto; } }
   .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); }
   .empty-state p { margin: 6px 0 0; font-size: 14px; }
   /* ---------- Toast ---------- */
@@ -239,23 +254,18 @@
           </div>
         </div>
         <div class="date-section">
-          <div class="section-title">Nutrition</div>
-          <div class="grid">
-            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Calories (kcal)</label><input type="number" id="fCal" min="0" step="1"></div>
-            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Protein (g)</label><input type="number" id="fProt" min="0" step="0.1"></div>
-            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Carbohydrates (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
-            <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Fat (g)</label><input type="number" id="fFat" min="0" step="0.1"></div>
-            <div class="field notes"><label>Notes</label><textarea id="fNotes" placeholder="Optional daily notes"></textarea></div>
-          </div>
-          <div class="calc-note" id="macroCalPreview">Estimated from macros: 0 kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.</div>
-          <button class="btn-primary" id="btnSave" style="margin-top:10px;">Save day</button>
+          <div class="section-title">Nutrition entries</div>
+          <div id="dayEntries" class="day-entries"></div>
+          <button class="btn-primary" id="btnAddEntry" type="button">Add Entry</button>
+          <div class="field notes"><label for="fNotes">Daily notes <span class="note-hint">· auto-saved</span></label><textarea id="fNotes" placeholder="Optional daily notes"></textarea></div>
         </div>
         <div class="date-section">
           <div class="section-title">Body Weight</div>
           <div class="grid">
             <div class="field"><label class="with-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Body weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
             <div class="field" style="align-self:end; display:flex; flex-direction:column; gap:5px; justify-content:flex-end;">
-              <button class="btn-outline btn-danger" id="btnDelete" style="display:none;">Delete entry</button>
+              <button class="btn-primary" id="btnSaveWeight" type="button">Save weight</button>
+              <button class="btn-outline btn-danger" id="btnDeleteWeights" type="button" style="display:none;">Delete weight records</button>
             </div>
           </div>
           <div style="font-size:12px; color:var(--muted); margin-top:6px;" id="weightDelta"></div>
@@ -371,6 +381,22 @@
   </main>
 </div>
 
+<dialog id="entryDialog" class="entry-dialog" aria-labelledby="entryDialogTitle">
+  <form id="entryForm" method="dialog">
+    <h2 id="entryDialogTitle">Add nutrition entry</h2>
+    <div class="field"><label for="entryName">Entry name or description</label><input id="entryName" type="text" maxlength="100" placeholder="e.g. Lunch"></div>
+    <div class="entry-form-grid">
+      <div class="field"><label class="with-icon" for="entryCalories"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Calories (kcal)</label><input type="number" id="entryCalories" min="0" step="1"></div>
+      <div class="field"><label class="with-icon" for="entryProtein"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Protein (g)</label><input type="number" id="entryProtein" min="0" step="0.1"></div>
+      <div class="field"><label class="with-icon" for="entryFat"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Fat (g)</label><input type="number" id="entryFat" min="0" step="0.1"></div>
+      <div class="field"><label class="with-icon" for="entryCarbs"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Carbohydrates (g)</label><input type="number" id="entryCarbs" min="0" step="0.1"></div>
+    </div>
+    <div class="entry-form-actions">
+      <button class="btn-outline" id="btnCancelEntry" type="button">Cancel</button>
+      <button class="btn-primary" id="btnSubmitEntry" type="submit">Add</button>
+    </div>
+  </form>
+</dialog>
 <div id="toast"></div>
 
 <script>
@@ -381,6 +407,7 @@
     selectedDate: null,      // 'YYYY-MM-DD'
     target: null,            // kcal
     nutrition: {},           // date -> {date, calories, protein, fat, carbs, notes}
+    entries: [],             // individual nutrition entries with date and auto-generated id
     weights: [],             // [{id, date, weight}]
   };
   let db;
@@ -396,7 +423,7 @@
   /* ============ IndexedDB persistence ============ */
   function openDB(){
     return new Promise((resolve,reject)=>{
-      const req = indexedDB.open('macroly', 1);
+      const req = indexedDB.open('macroly', 2);
       req.onupgradeneeded = e=>{
         const d = e.target.result;
         if(!d.objectStoreNames.contains('nutrition')) d.createObjectStore('nutrition', {keyPath:'date'});
@@ -405,8 +432,28 @@
           ws.createIndex('byDate','date',{unique:false});
         }
         if(!d.objectStoreNames.contains('settings')) d.createObjectStore('settings', {keyPath:'id'});
+        let entriesStore;
+        if(!d.objectStoreNames.contains('entries')){
+          entriesStore=d.createObjectStore('entries', {keyPath:'id', autoIncrement:true});
+          entriesStore.createIndex('byDate','date',{unique:false});
+        } else entriesStore=e.target.transaction.objectStore('entries');
+        if(e.oldVersion<2){
+          const nutritionStore=e.target.transaction.objectStore('nutrition');
+          const cursorReq=nutritionStore.openCursor();
+          cursorReq.onsuccess=event=>{
+            const cursor=event.target.result;
+            if(!cursor) return;
+            const old=cursor.value;
+            const hasTotals=['calories','protein','fat','carbs'].some(key=>old[key]!==null&&old[key]!==undefined);
+            if(hasTotals){
+              entriesStore.add({date:old.date,name:'Previous daily total',calories:old.calories??null,protein:old.protein??null,fat:old.fat??null,carbs:old.carbs??null});
+              cursor.update({...old,calories:null,protein:null,fat:null,carbs:null});
+            }
+            cursor.continue();
+          };
+        }
       };
-      req.onsuccess = e=>{ db=e.target.result; resolve(db); };
+      req.onsuccess = e=>{ db=e.target.result; db.onversionchange=()=>db.close(); resolve(db); };
       req.onerror = e=>reject(e.target.error);
     });
   }
@@ -421,12 +468,34 @@
   async function loadState(){
     await openDB();
     state.nutrition = {}; (await all('nutrition')).forEach(n=>{ state.nutrition[n.date]=n; });
+    state.entries = (await all('entries')).sort((a,b)=>a.id-b.id);
     state.weights = (await all('weights')).sort((a,b)=>a.id-b.id);
     const s = tx('settings','readonly'); const r = s.get('target');
     await new Promise((res,rej)=>{ r.onsuccess=()=>{ state.target = (r.result&&r.result.value!==undefined)?r.result.value:null; res(); }; r.onerror=rej; });
   }
   async function putNutrition(entry){ tx('nutrition','readwrite').put(entry); }
   async function delNutrition(date){ tx('nutrition','readwrite').delete(date); }
+  async function addNutritionEntry(entry){
+    return new Promise((resolve,reject)=>{
+      const req=tx('entries','readwrite').add(entry);
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function putNutritionEntry(entry){
+    return new Promise((resolve,reject)=>{
+      const req=tx('entries','readwrite').put(entry);
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function delNutritionEntry(id){
+    return new Promise((resolve,reject)=>{
+      const req=tx('entries','readwrite').delete(id);
+      req.onsuccess=()=>resolve();
+      req.onerror=()=>reject(req.error);
+    });
+  }
   async function addWeight(entry){
     return new Promise((resolve,reject)=>{
       const req = tx('weights','readwrite').add({date: entry.date, weight: entry.weight});
@@ -435,6 +504,7 @@
     });
   }
   async function delWeight(id){ tx('weights','readwrite').delete(id); }
+  async function putWeight(entry){ tx('weights','readwrite').put(entry); }
   async function setTarget(value){ tx('settings','readwrite').put({id:'target', value}); }
 
   /* ============ Navigation ============ */
@@ -495,7 +565,7 @@
   }
 
   function dayStatus(ds){
-    const nut = state.nutrition[ds];
+    const nut = state.entries.some(x=>x.date===ds) || state.nutrition[ds];
     const hasWeight = state.weights.some(x=>x.date===ds);
     if(!!nut && hasWeight) return 'both';
     if(!!nut) return 'nutrition';
@@ -508,10 +578,9 @@
       d.classList.remove('recorded','nutrition','weight','both','target','exceeded');
       d.classList.add(dayStatus(ds));
       if(state.target){
-        const nut = state.nutrition[ds];
+        const nut = dayTotals(ds);
         if(nut){
-          const macroCal = (nut.protein||0)*4 + (nut.fat||0)*9 + (nut.carbs||0)*4;
-          const consumed = nut.calories !== null && nut.calories !== undefined ? nut.calories : macroCal;
+          const consumed=nut.calories;
           if(consumed >= state.target) d.classList.add('exceeded'); else d.classList.add('target');
         }
       }
@@ -519,6 +588,23 @@
   }
 
   /* ============ Daily panel ============ */
+  function entriesFor(ds){ return state.entries.filter(entry=>entry.date===ds).sort((a,b)=>a.id-b.id); }
+  function entryCalories(entry){
+    if(entry.calories!==null&&entry.calories!==undefined) return Number(entry.calories)||0;
+    return (Number(entry.protein)||0)*4+(Number(entry.fat)||0)*9+(Number(entry.carbs)||0)*4;
+  }
+  function dayTotals(ds){
+    const entries=entriesFor(ds);
+    if(!entries.length) return null;
+    return entries.reduce((total,entry)=>({
+      date:ds,
+      calories:total.calories+entryCalories(entry),
+      protein:total.protein+(Number(entry.protein)||0),
+      fat:total.fat+(Number(entry.fat)||0),
+      carbs:total.carbs+(Number(entry.carbs)||0),
+      notes:state.nutrition[ds]?.notes||''
+    }),{date:ds,calories:0,protein:0,fat:0,carbs:0,notes:state.nutrition[ds]?.notes||''});
+  }
   function openDay(ds){
     state.selectedDate = ds;
     el('dailyDate').textContent = new Date(ds).toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
@@ -542,30 +628,101 @@
 
   function renderDailyPanel(){
     const ds = state.selectedDate;
-    const nut = state.nutrition[ds];
-    el('fCal').value = nut && nut.calories!==null && nut.calories!==undefined ? nut.calories : '';
-    el('fProt').value = nut && nut.protein!==null && nut.protein!==undefined ? nut.protein : '';
-    el('fFat').value = nut && nut.fat!==null && nut.fat!==undefined ? nut.fat : '';
-    el('fCarb').value = nut && nut.carbs!==null && nut.carbs!==undefined ? nut.carbs : '';
-    el('fNotes').value = nut ? nut.notes : '';
-    updateMacroCalPreview();
+    const nut=dayTotals(ds);
+    el('fNotes').value=state.nutrition[ds]?.notes||'';
     el('fWeight').value = '';
     const w = weightsFor(ds)[0];
     if(w) el('fWeight').value = w.weight;
-    el('btnDelete').style.display = (nut || weightsFor(ds).length) ? 'inline-block' : 'none';
+    el('btnDeleteWeights').style.display=weightsFor(ds).length?'inline-block':'none';
     el('dailyProgress').style.display = nut ? 'grid' : 'none';
     updateDailyProgress(nut);
+    renderDayEntries(ds);
     renderWeightDelta(ds);
   }
 
-  function updateMacroCalPreview(){
-    const protein = Number(el('fProt').value)||0;
-    const fat = Number(el('fFat').value)||0;
-    const carbs = Number(el('fCarb').value)||0;
-    const kcal = Math.round(protein*4 + fat*9 + carbs*4);
-    el('macroCalPreview').innerHTML = `<svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg> Estimated from macros: ${kcal} kcal · Protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.`;
+  function renderDayEntries(ds){
+    const host=el('dayEntries');
+    host.innerHTML='';
+    const entries=entriesFor(ds);
+    if(!entries.length){
+      const empty=document.createElement('div');
+      empty.className='empty-state entry-empty';
+      empty.textContent='No entries for this day yet.';
+      host.appendChild(empty);
+      return;
+    }
+    entries.forEach(entry=>{
+      const card=document.createElement('article'); card.className='entry-card';
+      const name=document.createElement('div'); name.className='entry-card-name'; name.textContent=entry.name||'Nutrition entry';
+      const summary=document.createElement('div'); summary.className='entry-card-summary';
+      summary.textContent=`${Math.round(entryCalories(entry)).toLocaleString()} kcal · ${Number(entry.protein||0).toLocaleString(undefined,{maximumFractionDigits:1})} g protein · ${Number(entry.fat||0).toLocaleString(undefined,{maximumFractionDigits:1})} g fat · ${Number(entry.carbs||0).toLocaleString(undefined,{maximumFractionDigits:1})} g carbs`;
+      const actions=document.createElement('div'); actions.className='entry-card-actions';
+      const edit=document.createElement('button'); edit.type='button'; edit.className='btn-outline'; edit.textContent='Edit'; edit.addEventListener('click',()=>openEntryForm(entry));
+      const remove=document.createElement('button'); remove.type='button'; remove.className='btn-outline btn-danger'; remove.textContent='Delete'; remove.addEventListener('click',()=>deleteNutritionEntry(entry.id));
+      actions.append(edit,remove); card.append(name,summary,actions); host.appendChild(card);
+    });
   }
-  ['fProt','fFat','fCarb'].forEach(id=>el(id).addEventListener('input',updateMacroCalPreview));
+
+  let editingEntryId=null;
+  function openEntryForm(entry=null){
+    editingEntryId=entry?entry.id:null;
+    el('entryDialogTitle').textContent=entry?'Edit nutrition entry':'Add nutrition entry';
+    el('btnSubmitEntry').textContent=entry?'Save changes':'Add';
+    el('entryName').value=entry?.name||'';
+    el('entryCalories').value=entry?.calories??'';
+    el('entryProtein').value=entry?.protein??'';
+    el('entryFat').value=entry?.fat??'';
+    el('entryCarbs').value=entry?.carbs??'';
+    el('entryDialog').showModal();
+    el('entryName').focus();
+  }
+  el('btnAddEntry').addEventListener('click',()=>openEntryForm());
+  el('btnCancelEntry').addEventListener('click',()=>el('entryDialog').close());
+  el('entryForm').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const value=id=>el(id).value===''?null:Number(el(id).value);
+    const entry={
+      date:state.selectedDate,
+      name:el('entryName').value.trim(),
+      calories:value('entryCalories'),
+      protein:value('entryProtein'),
+      fat:value('entryFat'),
+      carbs:value('entryCarbs')
+    };
+    if([entry.calories,entry.protein,entry.fat,entry.carbs].every(v=>v===null)){
+      toast('Enter calories or at least one macro.'); return;
+    }
+    if([entry.calories,entry.protein,entry.fat,entry.carbs].some(v=>v!==null&&(!Number.isFinite(v)||v<0))){
+      toast('Nutrition values must be zero or greater.'); return;
+    }
+    if(editingEntryId!==null){
+      entry.id=editingEntryId;
+      await putNutritionEntry(entry);
+      state.entries=state.entries.map(current=>current.id===entry.id?entry:current);
+    } else {
+      entry.id=await addNutritionEntry(entry);
+      state.entries.push(entry);
+      state.entries.sort((a,b)=>a.id-b.id);
+    }
+    el('entryDialog').close();
+    editingEntryId=null;
+    renderDailyPanel();
+    applyDayIndicators();
+  });
+  async function deleteNutritionEntry(id){
+    const entry=state.entries.find(item=>item.id===id);
+    if(!entry||!confirm(`Delete ${entry.name||'this nutrition entry'}?`)) return;
+    await delNutritionEntry(id);
+    state.entries=state.entries.filter(item=>item.id!==id);
+    renderDailyPanel();
+    applyDayIndicators();
+  }
+  el('fNotes').addEventListener('change',async()=>{
+    const record={date:state.selectedDate,notes:el('fNotes').value};
+    await putNutrition(record);
+    state.nutrition[record.date]=record;
+    applyDayIndicators();
+  });
 
   function renderWeightDelta(ds){
     const w = weightsFor(ds)[0];
@@ -601,44 +758,31 @@
       : 'Set a target to see progress';
   }
 
-  el('btnSave').addEventListener('click',async()=>{
-    const ds = state.selectedDate;
-    const nut = {
-      date: ds,
-      calories: el('fCal').value!=='' ? Number(el('fCal').value) : null,
-      protein: el('fProt').value!=='' ? Number(el('fProt').value) : null,
-      fat: el('fFat').value!=='' ? Number(el('fFat').value) : null,
-      carbs: el('fCarb').value!=='' ? Number(el('fCarb').value) : null,
-      notes: el('fNotes').value
-    };
-    const wVal = el('fWeight').value;
-    const hasWeight = wVal!=='' ? Number(wVal) : null;
-    const empty = nut.calories==null && nut.protein==null && nut.fat==null && nut.carbs==null && !nut.notes && hasWeight==null;
-    if(empty){ toast('Enter at least one value'); return; }
-    await putNutrition(nut);
-    state.nutrition[ds] = nut;
-    if(hasWeight!==null){
-      const id = await addWeight({date: ds, weight: hasWeight});
-      state.weights.push({id, date: ds, weight: hasWeight});
-      state.weights.sort((a,b)=>a.id-b.id);
+  el('btnSaveWeight').addEventListener('click',async()=>{
+    const ds=state.selectedDate;
+    const value=el('fWeight').value;
+    if(value===''){ toast('Enter a body weight first.'); return; }
+    const weight=Number(value);
+    if(!Number.isFinite(weight)||weight<=0){ toast('Enter a valid body weight.'); return; }
+    const current=weightsFor(ds)[0];
+    if(current){
+      const updated={...current,weight};
+      await putWeight(updated);
+      state.weights=state.weights.map(item=>item.id===current.id?updated:item);
+    } else {
+      const id=await addWeight({date:ds,weight});
+      state.weights.push({id,date:ds,weight});
     }
-    renderDailyPanel();
-    applyDayIndicators();
-    updateHeaderChips();
-    toast('Saved');
+    state.weights.sort((a,b)=>a.id-b.id);
+    renderDailyPanel(); applyDayIndicators(); toast('Weight saved');
   });
-  el('btnDelete').addEventListener('click',async()=>{
-    const ds = state.selectedDate;
-    const nut = state.nutrition[ds];
-    const todays = weightsFor(ds);
-    if(!nut && !todays.length){ toast('Nothing to delete'); return; }
-    if(nut){ await delNutrition(ds); delete state.nutrition[ds]; }
-    for(const w of todays){ await delWeight(w.id); }
-    state.weights = state.weights.filter(x=>x.date!==ds);
-    renderDailyPanel();
-    applyDayIndicators();
-    updateHeaderChips();
-    toast('Entry cleared');
+  el('btnDeleteWeights').addEventListener('click',async()=>{
+    const ds=state.selectedDate;
+    const todays=weightsFor(ds);
+    if(!todays.length||!confirm('Delete all weight records for this day?')) return;
+    for(const weight of todays) await delWeight(weight.id);
+    state.weights=state.weights.filter(item=>item.date!==ds);
+    renderDailyPanel(); applyDayIndicators(); toast('Weight records deleted');
   });
 
   function updateHeaderChips(){
@@ -723,17 +867,16 @@
     if(calChart){ calChart.destroy(); calChart = null; }
     stats.innerHTML='';
 
-    const series = Object.values(state.nutrition).filter(n=>
-      n.calories!==null||n.protein!==null||n.fat!==null||n.carbs!==null||!!n.notes
-    ).map(n=>{
-      const macro=(n.protein||0)*4+(n.fat||0)*9+(n.carbs||0)*4;
-      const cal=(n.calories!==null&&n.calories!==undefined)?n.calories:macro;
-      return {date:n.date, cal};
-    }).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+    const series=[...new Set(state.entries.map(entry=>entry.date))].map(date=>({date,cal:dayTotals(date).calories}))
+      .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
     if(!series.length){
-      canvas.parentNode.innerHTML='<p class="empty-state" style="padding-top:90px;">No nutrition data recorded yet.</p>';
+      canvas.style.display='none';
+      let empty=canvas.parentNode.querySelector('.empty-state');
+      if(!empty){ empty=document.createElement('p'); empty.className='empty-state'; empty.style.paddingTop='90px'; empty.textContent='No nutrition data recorded yet.'; canvas.parentNode.appendChild(empty); }
       return;
     }
+    canvas.style.display='block';
+    canvas.parentNode.querySelector('.empty-state')?.remove();
     let selectedPeriod='365';
     periodBtns.forEach(b=>{
       b.classList.toggle('active', b.dataset.period===selectedPeriod);
@@ -801,7 +944,8 @@
     const from = `${year}-${String(m0).padStart(2,'0')}-01`;
     const last = new Date(year, m1, 0).getDate();
     const to = `${year}-${String(m1).padStart(2,'0')}-${String(last).padStart(2,'0')}`;
-    const ents = Object.values(state.nutrition).filter(n=> n.date>=from && n.date<=to);
+    const dates=[...new Set(state.entries.map(entry=>entry.date))].filter(date=>date>=from&&date<=to);
+    const ents=dates.map(date=>dayTotals(date));
     let daysLogged=0, sumCal=0, sumP=0, sumF=0, sumC=0, daysWithin=0;
     ents.forEach(n=>{
       const cal=dayCalories(n);
@@ -857,9 +1001,15 @@
   el('statsNextYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear+1); });
 
   /* ============ JSON import / export ============ */
-  async function clearStore(name){ tx(name,'readwrite').clear(); }
+  async function clearStore(name){
+    return new Promise((resolve,reject)=>{
+      const req=tx(name,'readwrite').clear();
+      req.onsuccess=()=>resolve();
+      req.onerror=()=>reject(req.error);
+    });
+  }
   el('btnExport').addEventListener('click',()=>{
-    const payload = { version:1, exported: new Date().toISOString(), target: state.target, nutrition: state.nutrition, weights: state.weights };
+    const payload = { version:2, exported: new Date().toISOString(), target: state.target, nutrition: state.nutrition, entries: state.entries, weights: state.weights };
     const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -878,16 +1028,32 @@
     try { data = JSON.parse(text); } catch{ toast('Invalid JSON file'); e.target.value=''; return; }
     const nutritionRows = Array.isArray(data?.nutrition) ? data.nutrition :
       (data?.nutrition && typeof data.nutrition==='object' ? Object.values(data.nutrition) : null);
-    if(!nutritionRows || !Array.isArray(data.weights) || nutritionRows.some(n=>!n || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) ||
-      data.weights.some(w=>!w || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !Number.isFinite(Number(w.weight)))){
+    const importedEntries=data?.entries===undefined?null:data.entries;
+    if(!nutritionRows || !Array.isArray(data.weights) || (importedEntries!==null&&!Array.isArray(importedEntries)) ||
+      nutritionRows.some(n=>!n || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)) ||
+      data.weights.some(w=>!w || !/^\d{4}-\d{2}-\d{2}$/.test(w.date) || !Number.isFinite(Number(w.weight))) ||
+      (importedEntries||[]).some(item=>!item || !/^\d{4}-\d{2}-\d{2}$/.test(item.date) ||
+        ['calories','protein','fat','carbs'].some(key=>item[key]!==null&&item[key]!==undefined&&!Number.isFinite(Number(item[key]))))){
       toast('Unrecognized export format'); e.target.value=''; return;
     }
     state.nutrition = {};
-    nutritionRows.forEach(n=>{ state.nutrition[n.date]=n; });
+    const restoreEntries=importedEntries? [...importedEntries] : [];
+    nutritionRows.forEach(n=>{
+      state.nutrition[n.date]={date:n.date,notes:n.notes||''};
+      if(!importedEntries && ['calories','protein','fat','carbs'].some(key=>n[key]!==null&&n[key]!==undefined)){
+        restoreEntries.push({date:n.date,name:'Previous daily total',calories:n.calories??null,protein:n.protein??null,fat:n.fat??null,carbs:n.carbs??null});
+      }
+    });
     state.weights = [];
+    state.entries=[];
     if(data.target!==undefined){ state.target = data.target; await setTarget(data.target); }
-    await clearStore('nutrition'); await clearStore('weights');
+    await clearStore('nutrition'); await clearStore('entries'); await clearStore('weights');
     for(const n of Object.values(state.nutrition)) await putNutrition(n);
+    for(const item of restoreEntries){
+      const entry={date:item.date,name:item.name||'',calories:item.calories??null,protein:item.protein??null,fat:item.fat??null,carbs:item.carbs??null};
+      entry.id=await addNutritionEntry(entry);
+      state.entries.push(entry);
+    }
     for(const w of data.weights){
       const id = await addWeight({date:w.date, weight:Number(w.weight)});
       state.weights.push({id, date:w.date, weight:Number(w.weight)});
@@ -964,7 +1130,7 @@
     setTarget(state.target);
     updateHeaderChips();
     applyDayIndicators();
-    if(state.selectedDate) updateDailyProgress(state.nutrition[state.selectedDate]);
+    if(state.selectedDate) updateDailyProgress(dayTotals(state.selectedDate));
     toast('Target saved');
   }
   el('btnSaveTarget').addEventListener('click',()=>{ applySuggestedTarget(el('btnSaveTarget').dataset.val); });
