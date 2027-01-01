@@ -188,6 +188,22 @@
   .weight-history-actions button { padding:5px 7px; }
   .weight-edit-dialog .field input { width:100%; }
   .weight-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
+  .stats-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:16px; flex-wrap:wrap; }
+  .stats-heading h2 { margin:0; }
+  .stats-range-label { margin:2px 0 0; color:var(--muted); font-size:12px; }
+  .stats-ranges { display:flex; gap:5px; padding:3px; border:1px solid var(--border); border-radius:10px; }
+  .stats-ranges button { padding:5px 10px; border-color:transparent; color:var(--muted); font-size:12px; }
+  .stats-ranges button.active { background:rgba(37,99,235,.09); color:var(--accent); }
+  .stats-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:9px; }
+  .stats-summary .stat { padding:10px; }
+  .stats-summary .stat .v { font-size:16px; }
+  .stats-chart-block { margin-top:18px; }
+  .stats-chart-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+  .stats-chart-heading h3 { display:flex; align-items:center; gap:6px; margin:0; }
+  .stats-weight-change { color:var(--muted); font-size:12px; }
+  .stats-chart-wrap { height:270px; position:relative; }
+  .stats-chart-wrap .empty-state { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:20px; }
+  @media (max-width:560px) { .stats-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } .stats-chart-wrap { height:230px; } .stats-ranges button { padding:5px 8px; } }
   @media (max-width:480px) { .weight-entry-row { grid-template-columns:1fr; } .weight-entry-row .btn-primary { justify-self:start; } }
   @media (max-width:420px) { .entry-form-grid { grid-template-columns:1fr; } .entry-card { grid-template-columns:1fr; } .entry-card-summary,.entry-card-actions { grid-column:1; grid-row:auto; } }
   .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); }
@@ -290,44 +306,20 @@
       </div>
     </section>
 
-    <!-- Placeholder sections -->
     <section id="sec-stats" class="card hidden">
-      <h2>Statistics</h2>
-      <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
-        <span style="font-size:12px; color:var(--muted);">Calorie intake:</span>
-        <button class="btn-outline" data-period="7">7 days</button>
-        <button class="btn-outline" data-period="30">30 days</button>
-        <button class="btn-outline active" data-period="365">1 year</button>
-        <button class="btn-outline" data-period="all">All time</button>
-      </div>
-      <div style="height:240px;"><canvas id="calChart"></canvas></div>
-      <div id="calStats" style="margin:10px 0; display:grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap:10px;"></div>
-      <div style="border-top:1px solid var(--border); margin-top:14px; padding-top:12px;">
-        <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px; flex-wrap:wrap;">
-          <span style="font-size:12px; color:var(--muted);">Year:</span>
-          <button class="icon-btn" id="statsPrevYear">&lt;</button>
-          <span id="statsYear" style="font-weight:700; min-width:60px; text-align:center; display:inline-block;"></span>
-          <button class="icon-btn" id="statsNextYear">&gt;</button>
-        </div>
-        <div id="yearlySummary" style="display:grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:14px;"></div>
-        <div style="overflow:auto;">
-          <table style="width:100%; border-collapse:collapse; font-size:13px;">
-            <thead>
-              <tr style="text-align:left; color:var(--muted); border-bottom:1px solid var(--border);">
-                <th style="padding:8px 6px;">Month</th>
-                <th style="padding:8px 6px; text-align:right;">Days logged</th>
-                <th style="padding:8px 6px; text-align:right;">Avg kcal</th>
-                <th style="padding:8px 6px; text-align:right;">Avg P/F/C</th>
-                <th style="padding:8px 6px; text-align:right;">Avg weight</th>
-                <th style="padding:8px 6px; text-align:right;">Weight start → end</th>
-                <th style="padding:8px 6px; text-align:right;">Days on target</th>
-              </tr>
-            </thead>
-            <tbody id="monthlyTable"></tbody>
-          </table>
+      <div class="stats-heading">
+        <div><h2>Statistics</h2><p id="statsRangeLabel" class="stats-range-label">Past month</p></div>
+        <div class="stats-ranges" id="statsRanges" aria-label="Statistics time range">
+          <button class="btn-outline" data-stats-range="7">Week</button>
+          <button class="btn-outline active" data-stats-range="30">Month</button>
+          <button class="btn-outline" data-stats-range="365">Year</button>
         </div>
       </div>
-      <p id="statsNote" style="font-size:12px; color:var(--muted); margin-top:10px;">Averages use only days with recorded data; missing days are not treated as zero.</p>
+      <div id="statsSummary" class="stats-summary"></div>
+      <div class="stats-chart-block">
+        <div class="stats-chart-heading"><h3><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg> Weight over time</h3><span id="statsWeightChange" class="stats-weight-change">—</span></div>
+        <div class="stats-chart-wrap"><canvas id="statsWeightChart"></canvas><p id="statsWeightEmpty" class="empty-state hidden">No weight measurements in this time range.</p></div>
+      </div>
     </section>
     <section id="sec-weight" class="card hidden">
       <h2>Weight Progress</h2>
@@ -435,7 +427,6 @@
   /* ============ App state ============ */
   const state = {
     year: new Date().getFullYear(),
-    statsYear: new Date().getFullYear(),
     selectedDate: null,      // 'YYYY-MM-DD'
     target: null,            // kcal
     nutrition: {},           // date -> {date, calories, protein, fat, carbs, notes}
@@ -548,7 +539,7 @@
     const tools = document.querySelector('.tools-menu'); if(tools) tools.open=false;
     if(name==='dashboard') renderCalendar();
     else if(name==='weight') renderWeightChart();
-    else if(name==='stats'){ renderCalChart(); renderStatsYear(state.statsYear); }
+    else if(name==='stats') renderStatistics();
   }
   navItems.forEach(a=>a.addEventListener('click',(e)=>{ e.preventDefault(); showSection(a.dataset.section); }));
   el('targetChip').addEventListener('click',()=>showSection('calc'));
@@ -740,7 +731,7 @@
     if(state.selectedDate) renderWeightDelta(state.selectedDate);
     applyDayIndicators();
     if(!el('sec-weight').classList.contains('hidden')) renderWeightChart();
-    if(!el('sec-stats').classList.contains('hidden')){ renderCalChart(); renderStatsYear(state.statsYear); }
+    if(!el('sec-stats').classList.contains('hidden')) renderStatistics();
     toast('Weight updated');
   });
   async function deleteWeightMeasurement(id){
@@ -757,7 +748,7 @@
     if(state.selectedDate) renderWeightDelta(state.selectedDate);
     applyDayIndicators();
     if(!el('sec-weight').classList.contains('hidden')) renderWeightChart();
-    if(!el('sec-stats').classList.contains('hidden')){ renderCalChart(); renderStatsYear(state.statsYear); }
+    if(!el('sec-stats').classList.contains('hidden')) renderStatistics();
   }
 
   let editingEntryId=null;
@@ -954,76 +945,62 @@
     `;
   }
 
-  let calChart = null;
-  /* ============ Calorie intake chart ============ */
-  function renderCalChart(){
-    const sec = el('sec-stats');
-    const canvas = sec.querySelector('#calChart');
-    const stats = el('calStats');
-    const periodBtns = sec.querySelectorAll('button[data-period]');
-    if(calChart){ calChart.destroy(); calChart = null; }
-    stats.innerHTML='';
+  let statsWeightChart=null;
+  let statsPeriod=30;
+  function renderStatistics(){
+    const end=new Date(); end.setHours(0,0,0,0);
+    const start=new Date(end); start.setDate(start.getDate()-statsPeriod+1);
+    const from=iso(start),to=iso(end);
+    const rangeName=statsPeriod===7?'Past week':statsPeriod===30?'Past month':'Past year';
+    el('statsRangeLabel').textContent=rangeName;
+    document.querySelectorAll('[data-stats-range]').forEach(button=>button.classList.toggle('active',Number(button.dataset.statsRange)===statsPeriod));
+    const dates=[...new Set(state.entries.map(entry=>entry.date))].filter(date=>date>=from&&date<=to);
+    const days=dates.map(date=>dayTotals(date)).filter(Boolean);
+    const count=days.length;
+    const avg=key=>count?(days.reduce((sum,day)=>sum+Number(day[key]||0),0)/count):null;
+    const latest=latestWeightOverall();
+    const fmt=(value,digits=0)=>value===null?'—':Number(value).toLocaleString(undefined,{maximumFractionDigits:digits});
+    el('statsSummary').innerHTML=`
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Avg daily calories</div><div class="v">${fmt(avg('calories'))}${count?' kcal':''}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Avg protein</div><div class="v">${fmt(avg('protein'),1)}${count?' g':''}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Avg carbs</div><div class="v">${fmt(avg('carbs'),1)}${count?' g':''}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Avg fat</div><div class="v">${fmt(avg('fat'),1)}${count?' g':''}</div></div>
+      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Current weight</div><div class="v">${latest?`${fmt(latest.weight,1)} kg`:'—'}</div></div>
+    `;
+    renderStatsWeightChart(from,to);
+  }
+  document.querySelectorAll('[data-stats-range]').forEach(button=>button.addEventListener('click',()=>{
+    statsPeriod=Number(button.dataset.statsRange);
+    renderStatistics();
+  }));
 
-    const series=[...new Set(state.entries.map(entry=>entry.date))].map(date=>({date,cal:dayTotals(date).calories}))
-      .sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-    if(!series.length){
+  function renderStatsWeightChart(from,to){
+    const canvas=el('statsWeightChart');
+    const empty=el('statsWeightEmpty');
+    if(statsWeightChart){ statsWeightChart.destroy(); statsWeightChart=null; }
+    const points=state.weights.filter(weight=>weight.date>=from&&weight.date<=to)
+      .sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.id-b.id);
+    if(!points.length){
       canvas.style.display='none';
-      let empty=canvas.parentNode.querySelector('.empty-state');
-      if(!empty){ empty=document.createElement('p'); empty.className='empty-state'; empty.style.paddingTop='90px'; empty.textContent='No nutrition data recorded yet.'; canvas.parentNode.appendChild(empty); }
+      empty.classList.remove('hidden');
+      el('statsWeightChange').textContent='No change data';
       return;
     }
     canvas.style.display='block';
-    canvas.parentNode.querySelector('.empty-state')?.remove();
-    let selectedPeriod='365';
-    periodBtns.forEach(b=>{
-      b.classList.toggle('active', b.dataset.period===selectedPeriod);
-      b.addEventListener('click',()=>{
-        selectedPeriod=b.dataset.period;
-        periodBtns.forEach(x=>x.classList.toggle('active', x===b));
-        draw();
-      });
+    empty.classList.add('hidden');
+    const first=points[0],last=points[points.length-1];
+    if(points.length>1){
+      const change=Number((last.weight-first.weight).toFixed(1));
+      el('statsWeightChange').textContent=`Change ${change>=0?'+':''}${change.toFixed(1)} kg`;
+    } else el('statsWeightChange').textContent='One measurement';
+    statsWeightChart=new Chart(canvas.getContext('2d'),{
+      type:'line',
+      data:{labels:points.map(point=>new Date(`${point.date}T00:00:00`).toLocaleDateString(undefined,{month:'short',day:'numeric'})),datasets:[{
+        label:'Weight (kg)',data:points.map(point=>point.weight),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,0.10)',fill:false,tension:0.2,pointRadius:3,pointHoverRadius:5,pointBackgroundColor:'#8b5cf6'
+      }]},
+      options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false}},
+        scales:{x:{grid:{display:false}},y:{title:{display:true,text:'kg'},beginAtZero:false}},animation:{duration:180}}
     });
-    function draw(){
-      const latest=new Date(series[series.length-1].date);
-      let start=null;
-      if(selectedPeriod!=='all'){ start=new Date(latest); start.setDate(latest.getDate()-Number(selectedPeriod)+1); }
-      const pts=series.filter(s=> start? new Date(s.date)>=start : true);
-      const labels=pts.map(p=> new Date(p.date).toLocaleDateString(undefined,{month:'short',day:'numeric'}));
-      const data=pts.map(p=>p.cal);
-      const datasets=[{label:'Calories',data,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.12)',fill:false,tension:0.2,pointRadius:3,pointHoverRadius:5}];
-      if(state.target){
-        datasets.push({label:'Target',data:pts.map(()=>state.target),borderColor:'#d97706',borderDash:[6,4],pointRadius:0,fill:false});
-      }
-      const ctx=canvas.getContext('2d');
-      calChart=new Chart(ctx,{
-        type:'line',
-        data:{labels,datasets},
-        options:{
-          responsive:true, maintainAspectRatio:false,
-          interaction:{mode:'index',intersect:false},
-          plugins:{legend:{display:true,position:'top'}},
-          scales:{x:{display:true,title:{display:true,text:'Date'}},y:{display:true,title:{display:true,text:'kcal'},beginAtZero:true}},
-          animation:{duration:0}
-        }
-      });
-      renderCalStats(pts, stats);
-    }
-    draw();
-  }
-
-  function renderCalStats(pts, container){
-    if(!pts.length){ container.innerHTML=''; return; }
-    const cals=pts.map(p=>p.cal);
-    const avg=(cals.reduce((a,b)=>a+b,0)/cals.length).toFixed(0);
-    const min=Math.min(...cals), max=Math.max(...cals);
-    const withinTarget = state.target? cals.filter(c=> c<=state.target).length : 0;
-    container.innerHTML = `
-      <div class="stat"><div class="l">Days logged</div><div class="v">${cals.length}</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Average kcal/day</div><div class="v">${avg}</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Lowest</div><div class="v">${min} kcal</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Highest</div><div class="v">${max} kcal</div></div>
-      ${state.target?`<div class="stat"><div class="l">Days within target</div><div class="v">${withinTarget}</div></div>`:''}
-    `;
   }
 
   /* ============ Monthly & yearly statistics ============ */
@@ -1056,47 +1033,6 @@
     const avgWeight = w.length? (w.reduce((a,b)=>a+b.weight,0)/w.length) : null;
     return {daysLogged, sumCal, sumP, sumF, sumC, daysWithin, startW, endW, avgWeight, weights: w.length};
   }
-  function renderStatsYear(year){
-    state.statsYear = year;
-    el('statsYear').textContent = year;
-    renderYearlySummary(year);
-    renderMonthlyTable(year);
-  }
-  function renderYearlySummary(year){
-    const s = aggregate(year, -1);
-    const container = el('yearlySummary');
-    container.innerHTML = `
-      <div class="stat"><div class="l">Days tracked</div><div class="v">${s.daysLogged}</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-calories"/></svg>Avg kcal/day</div><div class="v">${s.daysLogged? Math.round(s.sumCal/s.daysLogged):'—'}</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-protein"/></svg>Avg protein</div><div class="v">${s.daysLogged? (s.sumP/s.daysLogged).toFixed(0):'—'} g</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-fat"/></svg>Avg fat</div><div class="v">${s.daysLogged? (s.sumF/s.daysLogged).toFixed(0):'—'} g</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-carbs"/></svg>Avg carbs</div><div class="v">${s.daysLogged? (s.sumC/s.daysLogged).toFixed(0):'—'} g</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Avg weight</div><div class="v">${s.avgWeight===null?'—':s.avgWeight.toFixed(1)} kg</div></div>
-      <div class="stat"><div class="l"><svg class="ui-icon" aria-hidden="true"><use href="#icon-weight"/></svg>Weight start → end</div><div class="v">${s.startW===null?'—':`${s.startW} → ${s.endW===null?'—':s.endW} kg`}</div></div>
-      ${state.target?`<div class="stat"><div class="l">Days on target</div><div class="v">${s.daysWithin}</div></div>`:''}
-    `;
-  }
-  function renderMonthlyTable(year){
-    const tb = el('monthlyTable'); tb.innerHTML='';
-    const SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    for(let m=0; m<12; m++){
-      const s = aggregate(year, m);
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border);">${SHORT[m]}</td>
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.daysLogged}</td>
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.daysLogged? Math.round(s.sumCal/s.daysLogged):'—'}</td>
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.daysLogged? `${(s.sumP/s.daysLogged).toFixed(0)}/${(s.sumF/s.daysLogged).toFixed(0)}/${(s.sumC/s.daysLogged).toFixed(0)}`:'—'}</td>
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.avgWeight===null?'—':s.avgWeight.toFixed(1)} kg</td>
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${s.startW===null?'—':`${s.startW}→${s.endW===null?'—':s.endW}`}</td>
-        <td style="padding:7px 6px; border-bottom:1px solid var(--border); text-align:right;">${state.target?s.daysWithin:'—'}</td>
-      `;
-      tb.appendChild(tr);
-    }
-  }
-  el('statsPrevYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear-1); });
-  el('statsNextYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear+1); });
-
   /* ============ JSON import / export ============ */
   async function clearStore(name){
     return new Promise((resolve,reject)=>{
@@ -1159,7 +1095,7 @@
     updateHeaderChips();
     if(!el('sec-daily').classList.contains('hidden')) renderDailyPanel();
     const active = document.querySelector('nav a.active');
-    if(active && active.dataset.section==='stats'){ renderCalChart(); renderStatsYear(state.statsYear); }
+    if(active && active.dataset.section==='stats') renderStatistics();
     else if(active && active.dataset.section==='weight'){ renderWeightChart(); }
     toast('Imported');
     e.target.value='';
