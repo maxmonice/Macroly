@@ -327,7 +327,12 @@
     </section>
     <section id="sec-settings" class="card hidden">
       <h2>Settings</h2>
-      <p class="empty-state">Settings coming in a later milestone.</p>
+      <div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+        <button class="btn-outline" id="btnExport">Export JSON</button>
+        <button class="btn-outline" id="btnImport">Import JSON</button>
+        <input type="file" id="fileImport" accept=".json" style="display:none;">
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-top:8px;">Data is stored locally in your browser (IndexedDB). Export keeps a backup; import will replace existing records after you confirm.</p>
     </section>
   </main>
 </div>
@@ -797,7 +802,45 @@
   el('statsPrevYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear-1); });
   el('statsNextYear').addEventListener('click',()=>{ renderStatsYear(state.statsYear+1); });
 
-  /* ============ Calorie calculator ============ */
+  /* ============ JSON import / export ============ */
+  async function clearStore(name){ tx(name,'readwrite').clear(); }
+  el('btnExport').addEventListener('click',()=>{
+    const payload = { version:1, exported: new Date().toISOString(), target: state.target, nutrition: state.nutrition, weights: state.weights };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `macroly-export-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast('Exported');
+  });
+  el('btnImport').addEventListener('click',()=>{ el('fileImport').click(); });
+  el('fileImport').addEventListener('change',async(e)=>{
+    const file = e.target.files[0]; if(!file) return;
+    if(!confirm('Importing will replace your existing nutrition and weight records. Continue?')){ e.target.value=''; return; }
+    const text = await file.text();
+    let data;
+    try { data = JSON.parse(text); } catch{ toast('Invalid JSON file'); e.target.value=''; return; }
+    if(!data || !data.nutrition || !Array.isArray(data.weights)){ toast('Unrecognized export format'); e.target.value=''; return; }
+    state.nutrition = {};
+    (data.nutrition||[]).forEach(n=>{ if(n.date) state.nutrition[n.date]=n; });
+    state.weights = (data.weights||[]).sort((a,b)=>(a.id||0)-(b.id||0));
+    if(data.target!==undefined){ state.target = data.target; await setTarget(data.target); }
+    await clearStore('nutrition'); await clearStore('weights');
+    for(const [date,n] of Object.entries(state.nutrition)) await putNutrition(n);
+    for(const w of state.weights) await addWeight({date:w.date, weight:w.weight});
+    applyDayIndicators();
+    updateHeaderChips();
+    if(!el('sec-daily').classList.contains('hidden')) renderDailyPanel();
+    const active = document.querySelector('nav a.active');
+    if(active && active.dataset.section==='stats'){ renderCalChart(); renderStatsYear(state.statsYear); }
+    else if(active && active.dataset.section==='weight'){ renderWeightChart(); }
+    toast('Imported');
+    e.target.value='';
+  });
+
+  /* ============ Boot ============ */
   const KCAL_PER_KG = 7700;
   function SAFE_FLOOR(sex){ return sex==='m' ? 1500 : 1200; }
   function calcBMR(sex, weight, height, age){
