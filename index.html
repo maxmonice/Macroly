@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macroly — Calorie, Macro &amp; Weight Tracker</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #f7f7f7;
+    --panel: #ffffff;
+    --border: #e5e5e5;
+    --ink: #1a1a1a;
+    --muted: #6b6b6b;
+    --accent: #2563eb;
+    --green: #15803d;
+    --orange: #d97706;
+    --gray: #9ca3af;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --radius: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f0f0f; --panel: #171717; --border: #2a2a2a; --ink: #e5e5e5; --muted: #a3a3a3; }
+  }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5;
+  }
+  /* ---------- Shell ---------- */
+  .shell { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: auto 1fr; height: 100vh; gap: 0; }
+  header { grid-column: 1 / -1; height: 56px; border-bottom: 1px solid var(--border); background: var(--panel); display: flex; align-items: center; gap: 12px; padding: 0 16px; position: sticky; top: 0; z-index: 10; }
+  .brand { font-weight: 700; font-size: 16px; letter-spacing: -0.4px; }
+  .brand b { color: var(--accent); }
+  aside { border-right: 1px solid var(--border); background: var(--panel); overflow: auto; display: flex; flex-direction: column; }
+  main { background: var(--bg); overflow: auto; display: flex; flex-direction: column; padding: 20px; gap: 16px; }
+  @media (max-width: 768px) {
+    .shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    header { grid-row: 1; grid-column: 1 / -1; }
+    aside { grid-row: 2; border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; overflow-x: auto; overflow-y: hidden; min-height: 48px; }
+    main { grid-row: 3; }
+  }
+  /* ---------- Buttons ---------- */
+  button { border: none; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: 8px; padding: 6px 10px; }
+  button:hover { background: rgba(0,0,0,0.05); }
+  @media (prefers-color-scheme: dark) { button:hover { background: rgba(255,255,255,0.06); } }
+  .btn-primary { background: var(--accent); color: #fff; font-weight: 600; padding: 8px 14px; }
+  .btn-primary:hover { filter: brightness(0.92); }
+  .btn-danger { color: var(--ink); }
+  .btn-danger:hover { background: #fee2e2; color: #b91c1c; }
+  .btn-outline { border: 1px solid var(--border); }
+  .btn-outline:hover { background: rgba(0,0,0,0.04); }
+  .icon-btn { padding: 6px; border-radius: 8px; }
+  /* ---------- Sidebar ---------- */
+  nav { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+  nav a, nav button.nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px;
+    text-decoration: none; color: var(--muted); font-weight: 500; font-size: 14px; width: 100%;
+    border: 1px solid transparent;
+  }
+  nav a:hover, nav button.nav-item:hover { background: rgba(0,0,0,0.04); color: var(--ink); }
+  nav a.active { background: #eef2ff; color: var(--accent); border-color: #d7dbf9; }
+  nav label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 4px 12px 6px; font-weight: 600; }
+  /* ---------- Cards ---------- */
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+  .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .stat { background: rgba(0,0,0,0.03); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  @media (prefers-color-scheme: dark) { .stat { background: rgba(255,255,255,0.03); } }
+  .stat .v { font-size: 17px; font-weight: 700; margin-top: 4px; }
+  .stat .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .stat .delta { font-size: 12px; margin-top: 3px; }
+  .delta.up { color: var(--green); }
+  .delta.down { color: var(--orange); }
+  /* ---------- Header meta ---------- */
+  .meta { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+  .meta .pill { background: rgba(0,0,0,0.04); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-weight: 600; color: var(--ink); }
+  /* ---------- Calendar ---------- */
+  .year-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 4px; }
+  .year-nav h2 { margin: 0; font-size: 19px; font-weight: 700; }
+  .calendar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 768px) { .calendar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .month { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; background: var(--panel); }
+  .month-head { background: rgba(0,0,0,0.03); border-bottom: 1px solid var(--border); padding: 8px 10px; font-weight: 700; font-size: 13px; color: var(--ink); display: flex; justify-content: space-between; align-items: center; }
+  @media (prefers-color-scheme: dark) { .month-head { background: rgba(255,255,255,0.04); } }
+  .month-head .nav { display: flex; gap: 4px; }
+  .month-head .nav button { padding: 2px 6px; font-size: 12px; }
+  .weeks { display: grid; grid-template-columns: repeat(7, 1fr); padding: 6px; gap: 3px; }
+  .wday { font-size: 10px; color: var(--muted); text-align: center; padding: 2px 0; text-transform: uppercase; letter-spacing: 0.04em; }
+  .day { aspect-ratio: 1; border-radius: 8px; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; position: relative; background: var(--panel); }
+  .day:hover { background: rgba(0,0,0,0.03); border-color: var(--border); }
+  @media (prefers-color-scheme: dark) { .day:hover { background: rgba(255,255,255,0.04); } }
+  .day.empty { cursor: default; background: transparent; border: none; }
+  .day.today { border-color: var(--accent); font-weight: 700; color: var(--accent); }
+  .day.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .day.selected .dot { background: #fff; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; opacity: 0; transition: opacity 0.15s, transform 0.15s; }
+  .day.recorded .dot { opacity: 1; background: var(--muted); }
+  .day.nutrition .dot { background: var(--accent); }
+  .day.weight .dot { background: #8b5cf6; }
+  .day.both .dot { background: var(--accent); box-shadow: 0 0 0 2px #8b5cf6; }
+  .day.target .dot { background: var(--green); }
+  .day.exceeded .dot { background: var(--orange); }
+  .day.muted { color: var(--muted); }
+  /* ---------- Daily panel ---------- */
+  .daily-panel { display: none; flex-direction: column; gap: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); padding: 18px; box-shadow: var(--shadow); }
+  .daily-panel.open { display: flex; }
+  .daily-panel .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .daily-panel .date { font-size: 18px; font-weight: 700; }
+  .daily-panel .target-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: rgba(0,0,0,0.03); color: var(--muted); margin-left: auto; }
+  .daily-panel .date-section { display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+  .daily-panel .section-title { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .daily-panel .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .daily-panel .grid { grid-template-columns: 1fr 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .field input { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 14px; }
+  .field input:focus { outline: none; border-color: var(--accent); }
+  .field input::-webkit-outer-spin-button, .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .calc-note { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .notes { grid-column: 1 / -1; }
+  .notes textarea { width: 100%; min-height: 70px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; resize: vertical; }
+  .notes textarea:focus { outline: none; border-color: var(--accent); }
+  .daily-panel .actions { display: flex; gap: 8px; margin-top: 6px; justify-content: flex-end; }
+  /* ---------- Progress overview ---------- */
+  .progress { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  @media (max-width: 640px) { .progress { grid-template-columns: 1fr; } }
+  .bar { height: 8px; background: rgba(0,0,0,0.08); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  @media (prefers-color-scheme: dark) { .bar { background: rgba(255,255,255,0.08); } }
+  .bar-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s; }
+  .bar-fill.exceeded { background: var(--orange); }
+  .empty-state { grid-column: 1 / -1; text-align: center; padding: 40px 16px; color: var(--muted); }
+  .empty-state p { margin: 6px 0 0; font-size: 14px; }
+  /* ---------- Toast ---------- */
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 50; }
+  #toast.show { opacity: 0.95; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">Macroly <b>Tracker</b></div>
+    <div class="meta">
+      <span class="pill" id="targetChip">Target: — kcal</span>
+      <span class="pill" id="weightChip">Weight: — kg</span>
+    </div>
+  </header>
+
+  <aside>
+    <nav>
+      <a class="nav-item active" data-section="dashboard">Calendar</a>
+      <a class="nav-item" data-section="stats">Statistics</a>
+      <a class="nav-item" data-section="weight">Weight Progress</a>
+      <a class="nav-item" data-section="calc">Calorie Calculator</a>
+      <a class="nav-item" data-section="settings">Settings</a>
+    </nav>
+  </aside>
+
+  <main>
+    <!-- Dashboard: calendar -->
+    <section id="sec-dashboard" class="card">
+      <div class="year-nav">
+        <h2 id="yearTitle">2026</h2>
+        <div>
+          <button class="icon-btn" id="prevYear">&lt;</button>
+          <button class="icon-btn" id="nextYear">&gt;</button>
+        </div>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </section>
+
+    <!-- Daily logging panel -->
+    <section id="sec-daily" class="card hidden">
+      <div class="daily-panel" id="dailyPanel">
+        <div class="head">
+          <div class="date" id="dailyDate">—</div>
+          <span class="target-chip" id="dailyTargetChip">Target: — kcal</span>
+        </div>
+        <div class="progress" id="dailyProgress" style="display:none;">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+              <span>Calories</span><span id="dailyCalLabel">— / —</span>
+            </div>
+            <div class="bar"><div class="bar-fill" id="dailyCalBar"></div></div>
+            <div style="font-size:12px; color:var(--muted); margin-top:2px;" id="dailyCalText">—</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+              <span>Protein</span><span id="dailyProtLabel">— g</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">4 kcal/g</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+              <span>Fat</span><span id="dailyFatLabel">— g</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">9 kcal/g</div>
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+              <span>Carbs</span><span id="dailyCarbLabel">— g</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted);">4 kcal/g</div>
+          </div>
+        </div>
+        <div class="date-section">
+          <div class="section-title">Nutrition</div>
+          <div class="grid">
+            <div class="field"><label>Calories (kcal)</label><input type="number" id="fCal" min="0" step="1"></div>
+            <div class="field"><label>Protein (g)</label><input type="number" id="fProt" min="0" step="0.1"></div>
+            <div class="field"><label>Fat (g)</label><input type="number" id="fFat" min="0" step="0.1"></div>
+            <div class="field"><label>Carbs (g)</label><input type="number" id="fCarb" min="0" step="0.1"></div>
+            <div class="field notes"><label>Notes</label><textarea id="fNotes" placeholder="Optional daily notes"></textarea></div>
+          </div>
+          <div class="calc-note" id="calcNote">Macro calories: protein 4 kcal/g, carbs 4 kcal/g, fat 9 kcal/g. Manual calories stay independent.</div>
+        </div>
+        <div class="date-section">
+          <div class="section-title">Body Weight</div>
+          <div class="grid">
+            <div class="field"><label>Weight (kg)</label><input type="number" id="fWeight" min="0" step="0.1"></div>
+            <div class="field" style="align-self:end; display:flex; flex-direction:column; gap:5px; justify-content:flex-end;">
+              <button class="btn-primary" id="btnSave">Save</button>
+              <button class="btn-outline btn-danger" id="btnDelete" style="display:none;">Delete entry</button>
+            </div>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;" id="weightDelta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Placeholder sections -->
+    <section id="sec-stats" class="card hidden">
+      <h2>Statistics</h2>
+      <p class="empty-state">Statistics coming in a later milestone.</p>
+    </section>
+    <section id="sec-weight" class="card hidden">
+      <h2>Weight Progress</h2>
+      <p class="empty-state">Weight chart coming in a later milestone.</p>
+    </section>
+    <section id="sec-calc" class="card hidden">
+      <h2>Calorie Calculator</h2>
+      <p class="empty-state">Calculator coming in a later milestone.</p>
+    </section>
+    <section id="sec-settings" class="card hidden">
+      <h2>Settings</h2>
+      <p class="empty-state">Settings coming in a later milestone.</p>
+    </section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  /* ============ App state ============ */
+  const state = {
+    year: new Date().getFullYear(),
+    selectedDate: null,      // 'YYYY-MM-DD'
+    target: null,            // kcal
+    nutrition: {},           // date -> {calories, protein, fat, carbs, notes}
+    weights: [],             // [{id, date, weight}]
+  };
+
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  function iso(d){ const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return `${y}-${m}-${day}`; }
+  function parseISO(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+  function todayISO(){ return iso(new Date()); }
+
+  function el(id){ return document.getElementById(id); }
+
+  function toast(msg){ const t=el('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), 2200); }
+
+  /* ============ Navigation ============ */
+  const navItems = document.querySelectorAll('nav a');
+  const sections = ['dashboard','daily','stats','weight','calc','settings'];
+  function showSection(name){
+    sections.forEach(s=>{ const x=el('sec-'+s); if(x) x.classList.toggle('hidden', s!==name && s!=='daily'); });
+    // daily panel handled separately via openDay
+    navItems.forEach(a=>a.classList.toggle('active', a.dataset.section===name));
+    if(name==='dashboard') renderCalendar();
+  }
+  navItems.forEach(a=>a.addEventListener('click',(e)=>{ e.preventDefault(); showSection(a.dataset.section); }));
+
+  el('prevYear').addEventListener('click',()=>{ state.year--; renderCalendar(); });
+  el('nextYear').addEventListener('click',()=>{ state.year++; renderCalendar(); });
+
+  /* ============ Calendar (Milestone 1) ============ */
+  function renderCalendar(){
+    el('yearTitle').textContent = state.year;
+    const cal = el('calendar'); cal.innerHTML = '';
+    const today = todayISO();
+    for(let mi=0; mi<12; mi++){
+      const month = document.createElement('div'); month.className='month';
+      const head = document.createElement('div'); head.className='month-head';
+      head.innerHTML = `<span>${MONTHS[mi]}</span><div class="nav"><button class="icon-btn" data-m="${mi}" data-dir="-1">&lt;</button><button class="icon-btn" data-m="${mi}" data-dir="1">&gt;</button></div>`;
+      head.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+        // month-level nav not needed for MVP (year nav handles it); kept minimal
+      }));
+      month.appendChild(head);
+      const wd = document.createElement('div'); wd.className='weeks';
+      DAYS.forEach(dn=>{ const dd=document.createElement('div'); dd.className='wday'; dd.textContent=dn; wd.appendChild(dd); });
+      month.appendChild(wd);
+
+      const first = new Date(state.year, mi, 1);
+      const startOffset = first.getDay(); // Sunday = 0
+      const daysInMonth = new Date(state.year, mi+1, 0).getDate();
+
+      let cell = 0;
+      for(let w=0; w<6; w++){
+        for(let d=0; d<7; d++){
+          const dayEl = document.createElement('div'); dayEl.className='day';
+          const n = cell - startOffset + 1;
+          if(n>=1 && n<=daysInMonth){
+            const d = new Date(state.year, mi, n);
+            const ds = iso(d);
+            dayEl.textContent = n;
+            dayEl.dataset.date = ds;
+            if(ds===today) dayEl.classList.add('today');
+            if(ds===state.selectedDate) dayEl.classList.add('selected');
+            dayEl.addEventListener('click',()=> openDay(ds));
+          } else {
+            dayEl.classList.add('empty');
+          }
+          wd.appendChild(dayEl);
+          cell++;
+        }
+      }
+      // apply recorded indicators after all days created
+      cal.appendChild(month);
+    }
+    applyDayIndicators();
+  }
+
+  function applyDayIndicators(){
+    document.querySelectorAll('.day[data-date]').forEach(d=>{
+      const ds = d.dataset.date;
+      const nut = state.nutrition[ds];
+      const w = state.weights.some(x=>x.date===ds);
+      const hasNut = !!nut;
+      const hasWeight = w;
+      d.classList.remove('recorded','nutrition','weight','both','target','exceeded');
+      if(hasNut && hasWeight) d.classList.add('both');
+      else if(hasNut) d.classList.add('nutrition');
+      else if(hasWeight) d.classList.add('weight');
+      else d.classList.add('recorded');
+      // target indicator if we have nutrition + target
+      if(state.target && nut){
+        const macroCal = nut.protein*4 + nut.fat*9 + nut.carb*4;
+        const cal = nut.calories !== undefined ? nut.calories : macroCal;
+        if(cal >= state.target) d.classList.add('exceeded');
+        else d.classList.add('target');
+      }
+    });
+  }
+
+  /* ============ Daily panel (Milestone 1 placeholder) ============ */
+  function openDay(ds){
+    state.selectedDate = ds;
+    el('dailyDate').textContent = new Date(ds).toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    el('dailyTargetChip').textContent = state.target ? `Target: ${state.target} kcal` : 'Target: not set';
+    renderDailyPanel();
+    // highlight calendar selection
+    document.querySelectorAll('.day[data-date]').forEach(d=>d.classList.toggle('selected', d.dataset.date===ds));
+    // switch to daily section
+    sections.forEach(s=>{ const x=el('sec-'+s); if(x) x.classList.add('hidden'); });
+    el('sec-daily').classList.remove('hidden');
+    navItems.forEach(a=>a.classList.remove('active'));
+  }
+
+  function renderDailyPanel(){
+    const ds = state.selectedDate;
+    const nut = state.nutrition[ds];
+    el('fCal').value = nut ? nut.calories : '';
+    el('fProt').value = nut ? nut.protein : '';
+    el('fFat').value = nut ? nut.fat : '';
+    el('fCarb').value = nut ? nut.carbs : '';
+    el('fNotes').value = nut ? nut.notes : '';
+    el('fWeight').value = '';
+    const w = [...state.weights].filter(x=>x.date===ds).sort((a,b)=>b.id-a.id)[0];
+    if(w) el('fWeight').value = w.weight;
+    el('btnDelete').style.display = nut || w ? 'inline-block' : 'none';
+    el('dailyProgress').style.display = nut ? 'flex' : 'none';
+    updateDailyProgress(nut);
+    el('weightDelta').textContent = '';
+  }
+
+  function updateDailyProgress(nut){
+    if(!nut){ return; }
+    const macroCal = nut.protein*4 + nut.fat*9 + nut.carb*4;
+    const consumed = nut.calories !== undefined ? nut.calories : macroCal;
+    el('dailyCalLabel').textContent = `${consumed} / ${state.target||'—'}`;
+    el('dailyProtLabel').textContent = `${nut.protein||0} g`;
+    el('dailyFatLabel').textContent = `${nut.fat||0} g`;
+    el('dailyCarbLabel').textContent = `${nut.carb||0} g`;
+    const bar = el('dailyCalBar'); const txt = el('dailyCalText');
+    if(state.target){
+      const pct = Math.min(100, Math.round((consumed/state.target)*100));
+      bar.style.width = pct+'%';
+      bar.classList.toggle('exceeded', consumed>state.target);
+      txt.textContent = consumed>state.target ? `Exceeded by ${consumed-state.target} kcal` : `Remaining ${state.target-consumed} kcal`;
+    } else {
+      bar.style.width='0%'; bar.classList.remove('exceeded'); txt.textContent='Set a target to see progress';
+    }
+  }
+
+  el('fProt').addEventListener('input',()=>{ const n=el('fCal'); /* manual calories independent; nothing auto-overwrites */ });
+  el('btnSave').addEventListener('click',()=>{
+    const nut = {
+      calories: el('fCal').value!=='' ? Number(el('fCal').value) : null,
+      protein: el('fProt').value!=='' ? Number(el('fProt').value) : null,
+      fat: el('fFat').value!=='' ? Number(el('fFat').value) : null,
+      carbs: el('fCarb').value!=='' ? Number(el('fCarb').value) : null,
+      notes: el('fNotes').value
+    };
+    if(nut.calories==null && nut.protein==null && nut.fat==null && nut.carbs==null && !nut.notes){ toast('Enter at least one value'); return; }
+    state.nutrition[state.selectedDate] = nut;
+    renderDailyPanel();
+    applyDayIndicators();
+    toast('Saved');
+  });
+  el('btnDelete').addEventListener('click',()=>{
+    delete state.nutrition[state.selectedDate];
+    renderDailyPanel();
+    applyDayIndicators();
+    toast('Entry cleared');
+  });
+
+  showSection('dashboard');
+</script>
+</body>
+</html>
